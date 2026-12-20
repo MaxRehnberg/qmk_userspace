@@ -3,6 +3,7 @@
 
 #include "rgb_config.h"
 #include "color.h"
+#include <lib/lib8tion/lib8tion.h>
 
 // Shared LED Groups
 
@@ -32,13 +33,6 @@ const layer_rgb_config_t mouse_layer_config = {(const led_rgb_config_t[]){
                                                    RGB_CONFIG_ARRAY(43, 255, 100, backplate_both, ARRAY_SIZE(backplate_both)),                 // Yellow backplate
                                                },
                                                4};
-
-// Gaming base layer: red W A S D (the same LEDs as the arrow keys) and backplate.
-const layer_rgb_config_t game_layer_config = {(const led_rgb_config_t[]){
-                                                  RGB_CONFIG_ARRAY(0, 255, 150, arrow_keys_left, ARRAY_SIZE(arrow_keys_left)),
-                                                  RGB_CONFIG_ARRAY(0, 255, 100, backplate_both, ARRAY_SIZE(backplate_both)),
-                                              },
-                                              2};
 
 const layer_rgb_config_t nav_layer_config = {(const led_rgb_config_t[]){
                                                  RGB_CONFIG_ARRAY(15, 255, 150, arrow_keys_left, ARRAY_SIZE(arrow_keys_left)), // Orange arrow keys
@@ -87,6 +81,92 @@ const layer_rgb_config_t base_layer_config = {(const led_rgb_config_t[]){
                                               1};
 
 const layer_rgb_config_t bootloader_config = {(const led_rgb_config_t[]){RGB_CONFIG_ALL(0, 255, 100)}, 1};
+
+// Gaming mode lighting
+//
+// Left-half LED indices: 0-5 backplate, 6-10 thumbs from the inside out
+// (Extra, Space, Enter, Alt, Adjust), 11-12 the two inner keys, then rows from
+// the inner column outward: 13-18 bottom, 19-24 home, 25-30 top, 31-36 numbers.
+#define GAME_HUE 0          // red
+#define GAME_EXTRA_HUE 128  // cyan, while Extra is held
+#define GAME_BRIGHT 150     // W A S D, and Extra's keys
+#define GAME_DIM 50         // the other game keys
+#define GAME_FLASH_VALUE 200
+#define GAME_FLASH_MS 300
+#define GAME_BREATH_PERIOD_MS 10000
+#define GAME_BREATH_MIN 20
+#define GAME_BREATH_MAX 140
+
+static const uint8_t game_wasd_keys[]    = {27, 22, 21, 20};
+static const uint8_t game_extra_keys[]   = {6, 31, 32, 33, 34, 35, 25, 26, 27, 28, 30, 19, 20, 21, 22, 13, 14, 15, 16}; // 6-0, mirrored letters, P
+static const uint8_t game_extra_unused[] = {24, 18}; // G and B do nothing while Extra is held
+
+static bool led_in(const uint8_t *leds, uint8_t count, uint8_t led) {
+    for (uint8_t i = 0; i < count; i++) {
+        if (leds[i] == led) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool is_backplate_led(uint8_t led) {
+    return led < LED_THUMB_KEY_0 || (led >= RGB_RIGHT_LED(0) && led < RGB_RIGHT_LED(LED_THUMB_KEY_0));
+}
+
+// Resting colour of a key LED in gaming mode.
+static hsv_t game_key_hsv(uint8_t led, bool extra) {
+    const hsv_t off = {0, 0, 0};
+
+    // The right half is only for chat, and Adjust is a way out, not a game key.
+    if (led >= ELORA_RIGHT_LED_OFFSET || led == LED_ADJUST) {
+        return off;
+    }
+    if (extra) {
+        if (led_in(game_extra_keys, ARRAY_SIZE(game_extra_keys), led)) {
+            return (hsv_t){GAME_EXTRA_HUE, 255, GAME_BRIGHT};
+        }
+        if (led_in(game_extra_unused, ARRAY_SIZE(game_extra_unused), led)) {
+            return off;
+        }
+    }
+    if (led_in(game_wasd_keys, ARRAY_SIZE(game_wasd_keys), led)) {
+        return (hsv_t){GAME_HUE, 255, GAME_BRIGHT};
+    }
+    return (hsv_t){GAME_HUE, 255, GAME_DIM};
+}
+
+static void set_led_hsv(uint8_t led, hsv_t hsv) {
+    rgb_t rgb = hsv_to_rgb(hsv);
+    rgb_matrix_set_color(led, rgb.r, rgb.g, rgb.b);
+}
+
+void set_game_rgb(bool extra) {
+    // Backplate breathes once per GAME_BREATH_PERIOD_MS. The RGB timer is
+    // shared between the halves, so both sides breathe together.
+    const uint8_t phase = (uint8_t)((g_rgb_timer % GAME_BREATH_PERIOD_MS) * 256 / GAME_BREATH_PERIOD_MS);
+    const uint8_t value = GAME_BREATH_MIN + scale8(sin8(phase), GAME_BREATH_MAX - GAME_BREATH_MIN);
+    const hsv_t   glow  = {extra ? GAME_EXTRA_HUE : GAME_HUE, 255, value};
+
+    for (uint8_t led = 0; led < RGB_MATRIX_LED_COUNT; led++) {
+        set_led_hsv(led, is_backplate_led(led) ? glow : game_key_hsv(led, extra));
+    }
+
+    // Each pressed key flashes white and fades back to its colour.
+    for (uint8_t i = 0; i < g_last_hit_tracker.count; i++) {
+        const uint16_t tick = g_last_hit_tracker.tick[i];
+        const uint8_t  led  = g_last_hit_tracker.index[i];
+        if (tick >= GAME_FLASH_MS || is_backplate_led(led)) {
+            continue;
+        }
+
+        const uint8_t amount = 255 - (uint8_t)((uint32_t)tick * 255 / GAME_FLASH_MS);
+        hsv_t         hsv    = game_key_hsv(led, extra);
+        hsv.s                = scale8(hsv.s, 255 - amount);
+        hsv.v                = hsv.v + scale8(GAME_FLASH_VALUE - hsv.v, amount);
+        set_led_hsv(led, hsv);
+    }
+}
 
 // RGB utility functions
 static void set_rgb_by_key_indices(const uint8_t *indices, uint8_t array_size, rgb_t color) {

@@ -97,4 +97,4 @@ extern const layer_rgb_config_t sentence_case_layer_config;
 extern const layer_rgb_config_t sentence_case_primed_layer_config;
 extern const layer_rgb_config_t oneshot_shift_layer_config;
 extern const layer_rgb_config_t num_layer_config;
-extern const layer_rgb_config_t game_layer_config;
+void set_game_rgb(bool extra);

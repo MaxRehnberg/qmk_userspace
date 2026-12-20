@@ -7,6 +7,9 @@
 #define SPLIT_TRANSPORT_MIRROR
 #define SPLIT_TRANSACTION_IDS_USER SENTENCE_CASE_SYNC, SENTENCE_CASE_PRIMED_SYNC, LEADER_SYNC
 #define RGB_TRIGGER_ON_KEYDOWN
+// Track recent key presses for the gaming layer's key-press flash.
+#define RGB_MATRIX_KEYPRESSES
+#define LED_HITS_TO_REMEMBER 16
 
 // Ploopy auto-mouse timing
 #define PLOOPY_ACTIVITY_TIMEOUT_MS 300

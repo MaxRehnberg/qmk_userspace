@@ -669,12 +669,19 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         [L_ADJUST] = &adjust_layer_config,
     };
 
+    const uint8_t layer = get_highest_layer(layer_state);
+
+    // Gaming has its own lighting; only Adjust is drawn on top of it.
+    if (is_gaming()) {
+        set_game_rgb(layer == L_GAME_EXTRA);
+        if (layer == L_ADJUST) {
+            set_layer_rgb_by_configs(&adjust_layer_config);
+        }
+        return false;
+    }
+
     // set base color on all keys
     set_layer_rgb_by_configs(&base_layer_config);
-
-    if (is_gaming()) {
-        set_layer_rgb_by_configs(&game_layer_config);
-    }
 
     if (is_caps_word_on()) {
         set_layer_rgb_by_configs(&caps_word_layer_config);
@@ -685,7 +692,6 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     }
 
     // Apply RGB for the highest active layer
-    const uint8_t layer = get_highest_layer(layer_state);
     if (layer < ARRAY_SIZE(active_layer_rgb_configs) && active_layer_rgb_configs[layer] != NULL) {
         set_layer_rgb_by_configs(active_layer_rgb_configs[layer]);
     }
