@@ -331,7 +331,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  *
  * Left: the middle-finger column picks the profile (Flashy on/off, Gallium,
  * Gaming); the index-finger column steps the flashy backplate's mode, hue and
- * brightness. Right: QMK's RGB effect for the keys in the flashy profile.
+ * brightness. Right: lighting colour (hue, saturation) and brightness for
+ * everything; next/previous effect only matters in the flashy profile.
  *
  * ,-------------------------------------------.                              ,-------------------------------------------.
  * |        |      |      |      |      |      |                              |      |      |      |      |      | PWR    |
@@ -732,8 +733,8 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         // Flashy profile: QMK's RGB effect shows on the keys.
         set_flashy_backplate();
     } else {
-        // set base color on all keys
-        set_layer_rgb_by_configs(&base_layer_config);
+        // Base colour on all keys, from the RGB colour settings
+        set_base_rgb();
     }
 
     if (is_caps_word_on()) {
@@ -772,7 +773,7 @@ bool shutdown_user(bool jump_to_bootloader) {
 
     if (jump_to_bootloader) {
         // red for bootloader
-        set_layer_rgb_by_configs(&bootloader_config);
+        set_bootloader_rgb();
     } else {
         // off for soft reset
         rgb_matrix_set_color_all(RGB_OFF);

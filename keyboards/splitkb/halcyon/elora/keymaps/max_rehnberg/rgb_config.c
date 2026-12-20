@@ -5,6 +5,17 @@
 #include "color.h"
 #include <lib/lib8tion/lib8tion.h>
 
+// Scales a brightness by the RGB brightness setting (Adjust: E up, comma
+// down), so it dims all lighting together. At the top setting colours look as
+// written here. The Adjust key colours are not dimmed, so they stay findable.
+static uint8_t dim(uint8_t value) {
+    uint8_t setting = rgb_matrix_get_val();
+    if (setting > RGB_MATRIX_MAXIMUM_BRIGHTNESS) {
+        setting = RGB_MATRIX_MAXIMUM_BRIGHTNESS;
+    }
+    return (uint8_t)((uint16_t)value * setting / RGB_MATRIX_MAXIMUM_BRIGHTNESS);
+}
+
 // Shared LED Groups
 
 static const uint8_t arrow_keys_left[]        = {LED_ARROW_UP, LED_ARROW_DOWN, LED_ARROW_LEFT, LED_ARROW_RIGHT};
@@ -66,13 +77,20 @@ const layer_rgb_config_t sentence_case_layer_config = {(const led_rgb_config_t[]
 
 const layer_rgb_config_t sentence_case_primed_layer_config = {(const led_rgb_config_t[]){RGB_CONFIG_SINGLE(20, 255, 150, RGB_RIGHT_LED(LED_ADJUST)), RGB_CONFIG_SINGLE(20, 255, 100, RGB_RIGHT_LED(LED_CW_UNDERGLOW))}, 2};
 
-// Single-config layers for special scenarios
-const layer_rgb_config_t base_layer_config = {(const led_rgb_config_t[]){
-                                                  RGB_CONFIG_ALL(0, 0, 100) // Low white for base layer
-                                              },
-                                              1};
+// Regular Gallium: every LED in the RGB colour setting (Adjust: A/. hue,
+// H/F saturation). Low saturation gives white.
+#define BASE_VALUE 100
 
-const layer_rgb_config_t bootloader_config = {(const led_rgb_config_t[]){RGB_CONFIG_ALL(0, 255, 100)}, 1};
+void set_base_rgb(void) {
+    const hsv_t setting = rgb_matrix_get_hsv();
+    const rgb_t rgb     = hsv_to_rgb((hsv_t){setting.h, setting.s, dim(BASE_VALUE)});
+    rgb_matrix_set_color_all(rgb.r, rgb.g, rgb.b);
+}
+
+// Red before jumping to the bootloader, not dimmed so it always shows.
+void set_bootloader_rgb(void) {
+    rgb_matrix_set_color_all(100, 0, 0);
+}
 
 // Gaming mode lighting
 //
@@ -133,6 +151,11 @@ static void set_led_hsv(uint8_t led, hsv_t hsv) {
     rgb_matrix_set_color(led, rgb.r, rgb.g, rgb.b);
 }
 
+static void set_led_hsv_dimmed(uint8_t led, hsv_t hsv) {
+    hsv.v = dim(hsv.v);
+    set_led_hsv(led, hsv);
+}
+
 // Brightness between min and max that breathes once per GAME_BREATH_PERIOD_MS.
 // The RGB timer is shared between the halves, so both sides breathe together.
 // The 16-bit sine takes a fine-grained phase, so the brightness changes as
@@ -147,7 +170,7 @@ void set_game_rgb(bool extra) {
     const hsv_t glow = {extra ? GAME_EXTRA_HUE : GAME_HUE, 255, breathe(GAME_BREATH_MIN, GAME_BREATH_MAX)};
 
     for (uint8_t led = 0; led < RGB_MATRIX_LED_COUNT; led++) {
-        set_led_hsv(led, is_backplate_led(led) ? glow : game_key_hsv(led, extra));
+        set_led_hsv_dimmed(led, is_backplate_led(led) ? glow : game_key_hsv(led, extra));
     }
 
     // Each pressed key flashes white and fades back to its colour.
@@ -162,7 +185,7 @@ void set_game_rgb(bool extra) {
         hsv_t         hsv    = game_key_hsv(led, extra);
         hsv.s                = scale8(hsv.s, 255 - amount);
         hsv.v                = hsv.v + scale8(GAME_FLASH_VALUE - hsv.v, amount);
-        set_led_hsv(led, hsv);
+        set_led_hsv_dimmed(led, hsv);
     }
 }
 
@@ -255,7 +278,7 @@ void set_flashy_backplate(void) {
     }
 
     for (uint8_t i = 0; i < ARRAY_SIZE(backplate_both); i++) {
-        set_led_hsv(backplate_both[i], (hsv_t){backplate_hue(), 255, value});
+        set_led_hsv_dimmed(backplate_both[i], (hsv_t){backplate_hue(), 255, value});
     }
 }
 
@@ -337,7 +360,7 @@ void set_layer_rgb_by_configs(const layer_rgb_config_t *config) {
     for (uint8_t i = 0; i < config->config_count; i++) {
         const led_rgb_config_t *current_config = &config->configs[i];
 
-        hsv_t hsv   = {current_config->hue, current_config->saturation, current_config->value};
+        hsv_t hsv   = {current_config->hue, current_config->saturation, dim(current_config->value)};
         rgb_t color = hsv_to_rgb(hsv);
 
         switch (current_config->type) {
