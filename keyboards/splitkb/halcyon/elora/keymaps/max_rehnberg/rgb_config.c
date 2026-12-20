@@ -90,11 +90,11 @@ const layer_rgb_config_t bootloader_config = {(const led_rgb_config_t[]){RGB_CON
 #define GAME_HUE 0          // red
 #define GAME_EXTRA_HUE 128  // cyan, while Extra is held
 #define GAME_BRIGHT 150     // W A S D, and Extra's keys
-#define GAME_DIM 10         // the other game keys; LED brightness looks far from linear, so keep this low
+#define GAME_OTHER 25       // the other game keys, in white
 #define GAME_FLASH_VALUE 200
 #define GAME_FLASH_MS 300
 #define GAME_BREATH_PERIOD_MS 10000
-#define GAME_BREATH_MIN 20
+#define GAME_BREATH_MIN 50  // low values step visibly, so the dimmest point stays at 50
 #define GAME_BREATH_MAX 140
 
 static const uint8_t game_wasd_keys[]    = {27, 22, 21, 20};
@@ -133,7 +133,7 @@ static hsv_t game_key_hsv(uint8_t led, bool extra) {
     if (led_in(game_wasd_keys, ARRAY_SIZE(game_wasd_keys), led)) {
         return (hsv_t){GAME_HUE, 255, GAME_BRIGHT};
     }
-    return (hsv_t){GAME_HUE, 255, GAME_DIM};
+    return (hsv_t){0, 0, GAME_OTHER};
 }
 
 static void set_led_hsv(uint8_t led, hsv_t hsv) {
@@ -144,8 +144,11 @@ static void set_led_hsv(uint8_t led, hsv_t hsv) {
 void set_game_rgb(bool extra) {
     // Backplate breathes once per GAME_BREATH_PERIOD_MS. The RGB timer is
     // shared between the halves, so both sides breathe together.
-    const uint8_t phase = (uint8_t)((g_rgb_timer % GAME_BREATH_PERIOD_MS) * 256 / GAME_BREATH_PERIOD_MS);
-    const uint8_t value = GAME_BREATH_MIN + scale8(sin8(phase), GAME_BREATH_MAX - GAME_BREATH_MIN);
+    // The 16-bit sine takes a fine-grained phase, so the brightness changes
+    // as often as the LEDs allow.
+    const uint16_t phase = (uint16_t)((g_rgb_timer % GAME_BREATH_PERIOD_MS) * 65536 / GAME_BREATH_PERIOD_MS);
+    const uint8_t  level = (uint8_t)(((int32_t)sin16(phase) + 32768) >> 8);
+    const uint8_t  value = GAME_BREATH_MIN + scale8(level, GAME_BREATH_MAX - GAME_BREATH_MIN);
     const hsv_t   glow  = {extra ? GAME_EXTRA_HUE : GAME_HUE, 255, value};
 
     for (uint8_t led = 0; led < RGB_MATRIX_LED_COUNT; led++) {
