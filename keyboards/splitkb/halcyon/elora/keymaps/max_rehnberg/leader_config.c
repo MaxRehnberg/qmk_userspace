@@ -82,10 +82,6 @@ void leader_end_user(void) {
     } else if (leader_sequence_one_key(KC_DOT)) {
         // Dot case
         toggle_xcase(SE_DOT);
-    } else if (leader_sequence_one_key(KC_E)) {
-        // é
-        tap_code16(SE_ACUT);
-        tap_code(KC_E);
     }
 
     is_leader_active     = false;
