@@ -8,6 +8,8 @@ RGB_MATRIX_ENABLE = yes
 RGB_MATRIX_DRIVER = ws2812
 LEADER_ENABLE = yes
 RAW_ENABLE = yes
+# App switcher: Cmd+Tab on macOS, Alt+Tab on Windows
+OS_DETECTION_ENABLE = yes
 
 
 # Add custom source files

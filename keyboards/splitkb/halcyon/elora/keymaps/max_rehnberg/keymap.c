@@ -499,11 +499,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 }
                 break;
 
-            // While the app switcher is active, tap A as Q because Q shares the
-            // encoder hand and is awkward to reach while rotating/selecting apps.
+            // While the app switcher is active, tapping A quits the highlighted
+            // app (Cmd+Q on macOS) or closes the highlighted window (Delete on
+            // Windows). Q shares the encoder hand and is awkward to reach.
             case GH_RHM3:
                 if (app_switcher_active && record->tap.count) {
-                    tap_code16(SE_Q);
+                    app_switcher_quit_selected();
                     return false;
                 }
                 break;
