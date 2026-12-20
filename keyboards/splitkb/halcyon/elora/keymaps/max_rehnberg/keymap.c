@@ -24,6 +24,8 @@ static uint8_t sentence_case_primed_synced = 0;
 #define PERC LSFT(KC_5)
 // Aliases for readability
 #define GALLIUM DF(L_GALLIUM)
+#define GAMING DF(L_GAME)
+#define G_EXTRA MO(L_GAME_EXTRA)
 
 #define ADJUST MO(L_ADJUST)
 #define OSFT OSM(MOD_LSFT) // One-shot Shift
@@ -143,6 +145,68 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      CW_TOGG , SE_X ,  SE_Q   ,  SE_M   , SYM_P  , SE_Z   , BSPC_MEH, OSFT,      OSFT   , MEH_LD,SE_COLN,  NAV_F  , MSE_DOT, KC_COMM, SE_MINS,  KC_DEL  ,
                                  ADJUST , PREFIX , ENT_SYM, S_NUM   , LARCANE,   RARCANE, SPC_MS , TAB_NAV,  PREFIX , SCASE  ,
      APP_KNB, KC_NO,  KC_NO, KC_NO, KC_NO,                                                          KC_NO  , KC_NO, KC_NO, KC_NO, KC_NO
+    ),
+
+/*
+ * Gaming Layer: QWERTY, chosen from the Adjust layer
+ *
+ * The left-hand letters sit one column toward the middle, so W A S D are under
+ * the ring, middle and index fingers and the pinky column holds Tab, Shift and
+ * Ctrl. There are no tap-hold keys apart from Adjust.
+ *
+ * ,-------------------------------------------.                              ,-------------------------------------------.
+ * |  Esc   |   1  |   2  |   3  |   4  |   5  |                              |   6  |   7  |   8  |   9  |   0  |   +    |
+ * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
+ * |   T    | Tab  |   Q  |   W  |   E  |   R  |                              |   Y  |   U  |   I  |   O  |   P  |   Å    |
+ * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
+ * |   G    |Shift |   A  |   S  |   D  |   F  |                              |   H  |   J  |   K  |   L  |   Ö  |   Ä    |
+ * |--------+------+------+------+------+------+-------------.  ,-------------+------+------+------+------+------+--------|
+ * |   B    | Ctrl |   Z  |   X  |   C  |   V  | Bspc |Shift |  |Shift |      |   N  |   M  |   ,  |   .  |   -  |  Del   |
+ * `----------------------+------+------+------+------+------|  |------+------+------+------+------+----------------------'
+ *                        |Adjust| Alt  |Enter |Space |Extra |  | Bspc |Space |Enter | Opt  | Cmd  |
+ *                        `----------------------------------'  `----------------------------------'
+ * ,-----------------------------------.                                              ,-----------------------------------.
+ * |AppSel| ____ | _____ | ____ | ____ |                                              | ____ | ____ | _____ | ____ | ____ |
+ * |/Mute |      |       |      |      |                                              |      |      |       |      |      |
+ * `-----------------------------------'                                              `-----------------------------------'
+ */
+    [L_GAME] = LAYOUT_elora_hlc(
+     KC_ESC , KC_1   , KC_2   , KC_3   , KC_4   , KC_5   ,                                       KC_6   , KC_7   , KC_8   , KC_9   , KC_0   , SE_PLUS,
+     KC_T   , KC_TAB , KC_Q   , KC_W   , KC_E   , KC_R   ,                                       KC_Y   , KC_U   , KC_I   , KC_O   , KC_P   , SE_ARNG,
+     KC_G   , KC_LSFT, KC_A   , KC_S   , KC_D   , KC_F   ,                                       KC_H   , KC_J   , KC_K   , KC_L   , SE_ODIA, SE_ADIA,
+     KC_B   , KC_LCTL, KC_Z   , KC_X   , KC_C   , KC_V   , KC_BSPC, KC_LSFT,   KC_RSFT, KC_NO  , KC_N   , KC_M   , KC_COMM, KC_DOT , SE_MINS, KC_DEL ,
+                                ADJUST , KC_LALT, KC_ENT , KC_SPC , G_EXTRA,   KC_BSPC, KC_SPC , KC_ENT , KC_RALT, KC_RGUI,
+     APP_KNB, KC_NO  , KC_NO  , KC_NO  , KC_NO  ,                                                    KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_NO
+    ),
+
+/*
+ * Gaming Extra Layer: hold the innermost left thumb on the Gaming layer
+ *
+ * 6 to 0 replace 1 to 5. The letters are the right hand mirrored: each finger
+ * types the key the same finger presses on the right half.
+ *
+ * ,-------------------------------------------.                              ,-------------------------------------------.
+ * |        |   6  |   7  |   8  |   9  |   0  |                              |      |      |      |      |      |        |
+ * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
+ * |   P    |      |   O  |   I  |   U  |   Y  |                              |      |      |      |      |      |        |
+ * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
+ * |        |      |   L  |   K  |   J  |   H  |                              |      |      |      |      |      |        |
+ * |--------+------+------+------+------+------+-------------.  ,-------------+------+------+------+------+------+--------|
+ * |        |      |   .  |   ,  |   M  |   N  |      |      |  |      |      |      |      |      |      |      |        |
+ * `----------------------+------+------+------+------+------|  |------+------+------+------+------+----------------------'
+ *                        |      |      |      |      | held |  |      |      |      |      |      |
+ *                        `----------------------------------'  `----------------------------------'
+ * ,-----------------------------------.                                              ,-----------------------------------.
+ * |      |      |       |      |      |                                              |      |      |       |      |      |
+ * `-----------------------------------'                                              `-----------------------------------'
+ */
+    [L_GAME_EXTRA] = LAYOUT_elora_hlc(
+     _______, KC_6   , KC_7   , KC_8   , KC_9   , KC_0   ,                                       _______, _______, _______, _______, _______, _______,
+     KC_P   , _______, KC_O   , KC_I   , KC_U   , KC_Y   ,                                       _______, _______, _______, _______, _______, _______,
+     KC_NO  , _______, KC_L   , KC_K   , KC_J   , KC_H   ,                                       _______, _______, _______, _______, _______, _______,
+     KC_NO  , _______, KC_DOT , KC_COMM, KC_M   , KC_N   , _______, _______,   _______, _______, _______, _______, _______, _______, _______, _______,
+                                _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______,
+     _______, _______, _______, _______, _______,                                                    _______, _______, _______, _______, _______
     ),
 
 /*
@@ -268,7 +332,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * ,-------------------------------------------.                              ,-------------------------------------------.
  * |        |      |      |      |      |      |                              |      |      |      |      |      | PWR    |
  * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
- * |  BOOT  |      |      |QWERTY|      |      |                              |      |      |      |      |      |  BOOT  |
+ * |  BOOT  |      |      |      |      |      |                              |      |      |      |      |      |  BOOT  |
  * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
  * |        |      |      |Gallium|     |      |                              | TOG  | SAI  | HUI  | VAI  | MOD  |        |
  * |--------+------+------+------+------+------+-------------.  ,-------------+------+------+------+------+------+--------|
@@ -284,8 +348,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [L_ADJUST] = LAYOUT_elora_hlc(
       _______, _______, _______, _______, _______, _______,                                       _______, _______, _______, _______, _______, KC_PWR ,
       QK_BOOT, _______, _______, _______, _______, _______,                                       _______, _______, _______, _______, _______, QK_BOOT,
-      RM_NEXT, _______, _______, _______, _______, _______,                                       RM_TOGG, RM_SATU, RM_HUEU, RM_VALU, RM_NEXT, _______,
-      RM_PREV, _______, _______, _______, _______, _______,_______, _______, _______, _______, _______, RM_SATD, RM_HUED, RM_VALD, RM_PREV, _______,
+      RM_NEXT, _______, _______, GALLIUM, _______, _______,                                       RM_TOGG, RM_SATU, RM_HUEU, RM_VALU, RM_NEXT, _______,
+      RM_PREV, _______, _______, GAMING , _______, _______,_______, _______, _______, _______, _______, RM_SATD, RM_HUED, RM_VALD, RM_PREV, _______,
                                 _______, _______, _______, _______,_______, _______, _______, CG_TOGG, _______, _______,
      _______, _______,  _______, _______, _______,                                                      _______, _______, _______, _______, _______
     ),
@@ -323,6 +387,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 #if defined(ENCODER_MAP_ENABLE)
 const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
     [L_GALLIUM] =  {     ENCODER_CCW_CW(_______, _______),  ENCODER_CCW_CW(APP_CW , APP_CCW), ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______)  },
+    [L_GAME]    =  {     ENCODER_CCW_CW(_______, _______),  ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______)  },
+    [L_GAME_EXTRA] = {   ENCODER_CCW_CW(_______, _______),  ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______)  },
     [L_SYM]     =  {     ENCODER_CCW_CW(_______, _______),  ENCODER_CCW_CW(CW_WIN , CCW_WIN), ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______)  },
     [L_NAV]     =  {     ENCODER_CCW_CW(_______, _______),  ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______)  },
     [L_NUM]     =  {     ENCODER_CCW_CW(_______, _______),  ENCODER_CCW_CW(CW_WIN , CCW_WIN), ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______)  },
@@ -517,6 +583,24 @@ void sentence_case_primed_sync_handler(uint8_t in_size, const void* in_data,
     }
 }
 
+static bool is_gaming(void) {
+    return get_highest_layer(default_layer_state) == L_GAME;
+}
+
+// Called when Adjust switches between Gallium and Gaming. Typing helpers that
+// would change game keys are turned off while gaming, and the automatic mouse
+// layer is too, since it would turn the WASD keys into mouse keys.
+layer_state_t default_layer_state_set_user(layer_state_t state) {
+    const bool gaming = get_highest_layer(state) == L_GAME;
+
+    ploopy_set_auto_layer(!gaming);
+    if (gaming) {
+        caps_word_off();
+        sentence_case_clear();
+    }
+    return state;
+}
+
 void keyboard_post_init_user(void) {
     transaction_register_rpc(SENTENCE_CASE_SYNC, sentence_case_sync_handler);
     transaction_register_rpc(SENTENCE_CASE_PRIMED_SYNC, sentence_case_primed_sync_handler);
@@ -588,6 +672,10 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     // set base color on all keys
     set_layer_rgb_by_configs(&base_layer_config);
 
+    if (is_gaming()) {
+        set_layer_rgb_by_configs(&game_layer_config);
+    }
+
     if (is_caps_word_on()) {
         set_layer_rgb_by_configs(&caps_word_layer_config);
     }
@@ -639,6 +727,12 @@ bool get_speculative_hold(uint16_t keycode, keyrecord_t* record) {
 // Sentence Case behavior for Swedish layout
 // Adds support for äåö as letters and ?! as sentence-ending punctuation
 char sentence_case_press_user(uint16_t keycode, keyrecord_t* record, uint8_t mods) {
+    // Never capitalize game keys.
+    if (is_gaming()) {
+        sentence_case_clear();
+        return '\0';
+    }
+
     const uint16_t original_keycode = keycode;
     // Unwrap "modded keycodes" like S(KC_MINS) used by SE_QUES.
     if (IS_QK_MODS(keycode)) {

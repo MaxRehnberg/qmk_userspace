@@ -1,8 +1,12 @@
 #ifndef GALLIUM_DEFS_H
 #define GALLIUM_DEFS_H
 
+// The gaming layers come right after Gallium: QMK uses the highest active
+// layer, so Adjust and the other momentary layers must stay above them.
 enum layers {
     L_GALLIUM = 0,
+    L_GAME,
+    L_GAME_EXTRA,
     L_SYM,
     L_NUM,
     L_MS,

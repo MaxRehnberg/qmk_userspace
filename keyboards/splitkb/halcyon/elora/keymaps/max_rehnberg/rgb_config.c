@@ -15,7 +15,7 @@ static const uint8_t mouse_accel_keys_right[] = {RGB_RIGHT_LED(20), RGB_RIGHT_LE
 static const uint8_t alpha_keys_both[] = {
     13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 25, 26, 27, 28, 29, RGB_RIGHT_LED(13), RGB_RIGHT_LED(14), RGB_RIGHT_LED(15), RGB_RIGHT_LED(16), RGB_RIGHT_LED(17), RGB_RIGHT_LED(19), RGB_RIGHT_LED(20), RGB_RIGHT_LED(21), RGB_RIGHT_LED(22), RGB_RIGHT_LED(23), RGB_RIGHT_LED(25), RGB_RIGHT_LED(26), RGB_RIGHT_LED(27), RGB_RIGHT_LED(28), RGB_RIGHT_LED(29),
 };
-static const uint8_t base_layer_keys_left[] = {15, 21, 27};
+static const uint8_t base_layer_keys_left[] = {15, 21}; // Gaming and Gallium on Adjust
 
 static const uint8_t oneshot_shift_underglow_both[] = {LED_ONESHOT_SHIFT_UNDERGLOW, RGB_RIGHT_LED(LED_ONESHOT_SHIFT_UNDERGLOW)};
 static const uint8_t oneshot_shift_thumb_both[]     = {11, RGB_RIGHT_LED(11)};
@@ -32,6 +32,13 @@ const layer_rgb_config_t mouse_layer_config = {(const led_rgb_config_t[]){
                                                    RGB_CONFIG_ARRAY(43, 255, 100, backplate_both, ARRAY_SIZE(backplate_both)),                 // Yellow backplate
                                                },
                                                4};
+
+// Gaming base layer: red W A S D (the same LEDs as the arrow keys) and backplate.
+const layer_rgb_config_t game_layer_config = {(const led_rgb_config_t[]){
+                                                  RGB_CONFIG_ARRAY(0, 255, 150, arrow_keys_left, ARRAY_SIZE(arrow_keys_left)),
+                                                  RGB_CONFIG_ARRAY(0, 255, 100, backplate_both, ARRAY_SIZE(backplate_both)),
+                                              },
+                                              2};
 
 const layer_rgb_config_t nav_layer_config = {(const led_rgb_config_t[]){
                                                  RGB_CONFIG_ARRAY(15, 255, 150, arrow_keys_left, ARRAY_SIZE(arrow_keys_left)), // Orange arrow keys

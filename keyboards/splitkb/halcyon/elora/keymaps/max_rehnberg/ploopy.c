@@ -23,6 +23,7 @@
 static uint8_t  ploopy_mouse_layer          = 0;
 static bool     ploopy_auto_mouse_active    = false;
 static uint8_t  ploopy_held_mouse_keys      = 0;
+static bool     ploopy_auto_layer_enabled   = true;
 static uint32_t ploopy_last_activity_timer  = 0;
 static bool     ploopy_led_scroll_known     = false;
 static bool     ploopy_led_last_scroll_lock = false;
@@ -39,7 +40,7 @@ static bool ploopy_layer_is_locked(void) {
 }
 
 static void ploopy_signal_activity(void) {
-    if (!is_keyboard_master()) {
+    if (!is_keyboard_master() || !ploopy_auto_layer_enabled) {
         return;
     }
 
@@ -102,6 +103,20 @@ void ploopy_task(void) {
     }
 
     layer_off(ploopy_mouse_layer);
+}
+
+// Turns the automatic mouse layer on or off, for example while gaming.
+void ploopy_set_auto_layer(bool enabled) {
+    ploopy_auto_layer_enabled = enabled;
+
+    if (enabled || !ploopy_auto_mouse_active) {
+        return;
+    }
+
+    ploopy_auto_mouse_active = false;
+    if (!ploopy_layer_is_locked() && ploopy_held_mouse_keys == 0) {
+        layer_off(ploopy_mouse_layer);
+    }
 }
 
 // Called on press and release of a held mouse layer key. The layer stays on
