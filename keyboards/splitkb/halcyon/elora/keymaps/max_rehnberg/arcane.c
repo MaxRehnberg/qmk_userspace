@@ -12,6 +12,8 @@
 #define MAGIC_STRING(str, repeat_keycode) magic_send_string_P(PSTR(str), (repeat_keycode))
 
 static bool arcane_repeating;
+// True while the right Arcane key was the last key pressed.
+static bool after_right_arcane;
 
 static void magic_send_string_P(const char *str, uint16_t repeat_keycode) {
     uint8_t saved_mods = 0;
@@ -35,6 +37,22 @@ static void magic_tap_code16(uint16_t keycode, uint16_t repeat_keycode) {
     set_last_keycode(repeat_keycode);
 }
 
+// Sends keycode through the normal key pipeline, as if repeated, so Sentence
+// Case and Caps Word see it. The key is held for as long as Arcane is.
+static void arcane_send(uint16_t keycode, keyrecord_t* record) {
+    set_last_keycode(keycode);
+    set_last_mods(0);
+    arcane_repeating = true;
+    repeat_key_invoke(&record->event);
+}
+
+void arcane_other_key(keyrecord_t* record) {
+    // Keys sent by the Arcane keys themselves arrive as repeats; ignore them.
+    if (record->event.pressed && get_repeat_key_count() == 0) {
+        after_right_arcane = false;
+    }
+}
+
 static bool handle_arcane_release(keyrecord_t* record) {
     if (record->event.pressed) {
         return false;
@@ -53,7 +71,8 @@ void process_right_arcane(keyrecord_t* record) { // RARCANE definitions
         return;
     }
 
-    arcane_repeating = false;
+    arcane_repeating   = false;
+    after_right_arcane = true;
 
     const uint16_t keycode = get_last_keycode();
 
@@ -91,16 +110,36 @@ void process_right_arcane(keyrecord_t* record) { // RARCANE definitions
             MAGIC_STRING("o", SE_O);
         } break;
 
-        case SE_F: {
+        case SE_F:
+        case NAV_F: {
             MAGIC_STRING("y", SE_Y);
         } break;
 
-        case KC_DOT: {
+        case KC_DOT:
+        case MSE_DOT: {
             magic_tap_code16(SE_SLSH, SE_SLSH);
         } break;
         case SE_SLSH: {
             magic_tap_code16(KC_DOT, KC_DOT);
         } break;
+
+        // Enter after any right-hand Symbols key except the dead acute.
+        // Keep this list in step with the right half of the Symbols layer.
+        case SE_QUES:
+        case SE_RPRN:
+        case SE_RBRC:
+        case LSA(KC_9): // }
+        case SE_DLR:
+        case SE_LPRN:
+        case SE_LBRC:
+        case LSA(KC_8): // {
+        case SE_TILD:
+        case SE_QUOT:
+        case SE_PERC:
+        case SE_CIRC:
+        case SE_SCLN:
+            arcane_send(KC_ENT, record);
+            break;
 
         // Opposite-side and otherwise unhandled keys repeat natively.
         default:
@@ -116,6 +155,13 @@ void process_left_arcane(keyrecord_t* record) { // LARCANE definitions
     }
 
     arcane_repeating = false;
+
+    // Space after any right Arcane output avoids a same-thumb bigram.
+    if (after_right_arcane) {
+        after_right_arcane = false;
+        arcane_send(KC_SPC, record);
+        return;
+    }
 
     const uint16_t keycode = get_last_keycode();
 
@@ -162,14 +208,16 @@ void process_left_arcane(keyrecord_t* record) { // LARCANE definitions
         case SE_M: {
             MAGIC_STRING("b", SE_B);
         } break;
-        case SE_P: {
+        case SE_P:
+        case SYM_P: {
             MAGIC_STRING("d", SE_D);
         } break;
         case SE_Z: {
             MAGIC_STRING("z", SE_Z);
         } break;
 
-        case SE_S: {
+        case SE_S:
+        case S_NUM: {
             MAGIC_STRING("s", SE_S);
         } break;
 

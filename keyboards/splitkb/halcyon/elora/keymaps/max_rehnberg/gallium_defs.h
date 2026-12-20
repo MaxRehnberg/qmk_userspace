@@ -1,6 +1,15 @@
 #ifndef GALLIUM_DEFS_H
 #define GALLIUM_DEFS_H
 
+enum layers {
+    L_GALLIUM = 0,
+    L_SYM,
+    L_NUM,
+    L_MS,
+    L_NAV,
+    L_ADJUST,
+};
+
 // Home row positions
 #define HM1 MOD_LGUI
 #define HM2 MOD_LALT
@@ -25,11 +34,27 @@
 #define GH_RHM2 MT(HM2, SE_E)
 #define GH_RHM1 MT(HM1, SE_I)
 
+// Layer-tap keys. Repeat and the Arcane keys see these keycodes, not the
+// plain letters, so arcane.c matches on them too.
+#define ENT_SYM LT(L_SYM, KC_ENT)
+#define S_NUM LT(L_NUM, SE_S)
+#define SPC_MS LT(L_MS, KC_SPC)
+#define TAB_NAV LT(L_NAV, KC_TAB)
+#define SYM_P LT(L_SYM, SE_P)
+#define NAV_F LT(L_NAV, SE_F)
+#define MSE_DOT LT(L_MS, KC_DOT)
+
 // Nav
 // Right side
 #define NV_RHM4 MT(HM4, KC_4)
 #define NV_RHM3 MT(HM3, KC_5)
 #define NV_RHM2 MT(HM2, KC_6)
 #define NV_RHM1 MT(HM1, BKSLSH)
+
+// Numbers
+// Left side
+#define NM_LHM2 MT(HM2, KC_4)
+#define NM_LHM3 MT(HM3, KC_5)
+#define NM_LHM4 MT(HM4, KC_6)
 
 #endif // GALLIUM_DEFS_H

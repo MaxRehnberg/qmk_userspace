@@ -4,6 +4,7 @@
 
 void ploopy_init(uint8_t mouse_layer);
 void ploopy_task(void);
+void ploopy_mouse_hold(bool pressed);
 bool ploopy_led_update(led_t led_state);
 
 #if defined(RAW_ENABLE)

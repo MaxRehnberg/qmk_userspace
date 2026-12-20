@@ -5,6 +5,7 @@
 #include "keymap_swedish.h"
 #include "leader.h"
 #include "sendstring_swedish.h"
+#include "sentence_case.h"
 #include "xcase.h"
 
 #include <string.h>
@@ -18,12 +19,6 @@ static void toggle_xcase(uint16_t keycode) {
     } else {
         enable_xcase_with(keycode);
     }
-}
-
-static void double_tap(uint16_t keycode) {
-    tap_code16(keycode);
-    wait_ms(50);
-    tap_code16(keycode);
 }
 
 static void send_parent_path(uint8_t levels) {
@@ -51,71 +46,46 @@ void leader_start_user(void) {
     leader_active_synced = 1;
 }
 
+// Same sequences as the Kyria. None is the start of another, so a sequence
+// finishes on its last key instead of waiting for the timeout. P and M start
+// the only two-key sequences.
+bool leader_add_user(uint16_t keycode) {
+    (void)keycode;
+    return !(leader_sequence_one_key(KC_P) || leader_sequence_one_key(KC_M));
+}
+
 void leader_end_user(void) {
-    if (leader_sequence_one_key(SE_AT) || leader_sequence_two_keys(KC_A, KC_T)) {
+    if (leader_sequence_one_key(SE_AT)) {
+        // Clear Sentence Case so a primed sentence doesn't capitalize what follows.
+        sentence_case_clear();
         SEND_STRING("max.rehnberg@odevo.com");
+    } else if (leader_sequence_two_keys(KC_M, KC_R)) {
+        SEND_STRING("Max Rehnberg");
+    } else if (leader_sequence_two_keys(KC_P, KC_2)) {
+        // ../../
+        send_parent_path(2);
+    } else if (leader_sequence_two_keys(KC_P, KC_3)) {
+        // ../../../
+        send_parent_path(3);
+    } else if (leader_sequence_one_key(KC_S)) {
+        // Snake case
+        toggle_xcase(SE_UNDS);
+    } else if (leader_sequence_one_key(KC_K)) {
+        // Kebab case
+        toggle_xcase(SE_MINS);
+    } else if (leader_sequence_one_key(KC_C)) {
+        // Camel case
+        toggle_xcase(KC_LSFT);
+    } else if (leader_sequence_one_key(SE_SLSH)) {
+        // Path case
+        toggle_xcase(SE_SLSH);
+    } else if (leader_sequence_one_key(KC_DOT)) {
+        // Dot case
+        toggle_xcase(SE_DOT);
     } else if (leader_sequence_one_key(KC_E)) {
         // é
         tap_code16(SE_ACUT);
-        tap_code16(KC_E);
-    } else if (leader_sequence_two_keys(KC_T, KC_E)) {
-        // É
-        tap_code16(SE_ACUT);
-        tap_code16(S(KC_E));
-    } else if (leader_sequence_one_key(KC_F)) {
-        // send f"" for Python f-strings and place cursor in between
-        tap_code(KC_F);
-        double_tap(SE_DQUO);
-        tap_code(KC_LEFT);
-    } else if (leader_sequence_two_keys(KC_E, KC_Q)) {
-        // ==
-        double_tap(SE_EQL);
-    } else if (leader_sequence_two_keys(KC_N, KC_E)) {
-        // !=
-        tap_code16(SE_EXLM);
-        tap_code16(SE_EQL);
-    } else if (leader_sequence_two_keys(KC_G, KC_E)) {
-        // >=
-        tap_code16(S(KC_GRV));
-        tap_code16(SE_EQL);
-    } else if (leader_sequence_two_keys(KC_L, KC_E)) {
-        // <=
-        tap_code16(KC_GRV);
-        tap_code16(SE_EQL);
-    } else if (leader_sequence_two_keys(KC_A, KC_R)) {
-        // -> (arrow)
-        tap_code16(SE_MINS);
-        tap_code16(S(KC_GRV));
-    } else if (leader_sequence_two_keys(SE_E, SE_P)) {
-        // exit Python PDB
-        SEND_STRING("import os");
-        tap_code16(KC_ENT);
-        SEND_STRING("os._exit(0)");
-        tap_code16(KC_ENT);
-    } else if (leader_sequence_two_keys(SE_C, SE_S)) {
-        // Snake case
-        toggle_xcase(SE_UNDS);
-    } else if (leader_sequence_two_keys(SE_C, SE_C)) {
-        // Camel case
-        toggle_xcase(KC_LSFT);
-    } else if (leader_sequence_two_keys(SE_C, SE_SLSH)) {
-        // Path case
-        toggle_xcase(SE_SLSH);
-    } else if (leader_sequence_two_keys(SE_C, SE_K)) {
-        // Kebab case
-        toggle_xcase(SE_MINS);
-    } else if (leader_sequence_two_keys(SE_C, SE_DOT)) {
-        // Dot case
-        toggle_xcase(SE_DOT);
-    } else if (leader_sequence_three_keys(SE_DOT, SE_DOT, SE_DOT)) {
-        // ../../../
-        send_parent_path(3);
-    } else if (leader_sequence_two_keys(SE_DOT, SE_DOT)) {
-        // ../../
-        send_parent_path(2);
-    } else if (leader_sequence_one_key(SE_DOT)) {
-        // ../
-        send_parent_path(1);
+        tap_code(KC_E);
     }
 
     is_leader_active     = false;

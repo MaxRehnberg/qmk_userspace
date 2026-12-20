@@ -22,6 +22,7 @@
 
 static uint8_t  ploopy_mouse_layer          = 0;
 static bool     ploopy_auto_mouse_active    = false;
+static uint8_t  ploopy_held_mouse_keys      = 0;
 static uint32_t ploopy_last_activity_timer  = 0;
 static bool     ploopy_led_scroll_known     = false;
 static bool     ploopy_led_last_scroll_lock = false;
@@ -70,6 +71,7 @@ static void ploopy_finalize_led_window(void) {
 void ploopy_init(uint8_t mouse_layer) {
     ploopy_mouse_layer          = mouse_layer;
     ploopy_auto_mouse_active    = false;
+    ploopy_held_mouse_keys      = 0;
     ploopy_last_activity_timer  = timer_read32();
     ploopy_led_scroll_known     = false;
     ploopy_led_last_scroll_lock = false;
@@ -95,11 +97,29 @@ void ploopy_task(void) {
 
     ploopy_auto_mouse_active = false;
 
-    if (ploopy_layer_is_locked()) {
+    if (ploopy_layer_is_locked() || ploopy_held_mouse_keys > 0) {
         return;
     }
 
     layer_off(ploopy_mouse_layer);
+}
+
+// Called on press and release of a held mouse layer key. The layer stays on
+// while a key is held, while the trackball is active, or while it is locked.
+void ploopy_mouse_hold(bool pressed) {
+    if (pressed) {
+        ploopy_held_mouse_keys++;
+        layer_on(ploopy_mouse_layer);
+        return;
+    }
+
+    if (ploopy_held_mouse_keys > 0) {
+        ploopy_held_mouse_keys--;
+    }
+
+    if (ploopy_held_mouse_keys == 0 && !ploopy_auto_mouse_active && !ploopy_layer_is_locked()) {
+        layer_off(ploopy_mouse_layer);
+    }
 }
 
 bool ploopy_led_update(led_t led_state) {

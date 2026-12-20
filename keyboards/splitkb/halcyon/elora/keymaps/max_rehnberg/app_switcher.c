@@ -9,6 +9,7 @@ static uint16_t app_switcher_timer               = 0;
 static uint16_t app_switcher_activation_timer    = 0;
 static uint16_t app_switcher_timeout             = APP_SWITCHER_INITIAL_TIMEOUT;
 static uint16_t app_switcher_alt_timer           = 0;
+static bool     app_switcher_paused              = false;
 // Function to start the app switcher
 void start_app_switcher(void) {
     if (app_switcher_alt_release_pending) {
@@ -21,6 +22,7 @@ void start_app_switcher(void) {
     register_code(KC_LGUI);
     tap_code(KC_TAB);
     app_switcher_active           = true;
+    app_switcher_paused           = false;
     app_switcher_timer            = now;
     app_switcher_activation_timer = now;
     app_switcher_timeout          = APP_SWITCHER_INITIAL_TIMEOUT;
@@ -33,6 +35,7 @@ void end_app_switcher_with_selection(void) {
     register_code(KC_LALT);
     unregister_code(KC_LGUI);
     app_switcher_active              = false;
+    app_switcher_paused              = false;
     app_switcher_alt_release_pending = true;
     app_switcher_alt_timer           = timer_read();
 }
@@ -53,8 +56,18 @@ void navigate_app_switcher(uint16_t direction_key) {
     }
 }
 
+// Stops the timeout while the switcher is open. Toggling again restarts it
+// with the navigation timeout.
+void toggle_app_switcher_pause(void) {
+    app_switcher_paused = !app_switcher_paused;
+    if (!app_switcher_paused) {
+        app_switcher_timer   = timer_read();
+        app_switcher_timeout = APP_SWITCHER_NAVIGATION_TIMEOUT;
+    }
+}
+
 bool app_switcher_timed_out(void) {
-    return app_switcher_active && timer_elapsed(app_switcher_timer) > app_switcher_timeout;
+    return app_switcher_active && !app_switcher_paused && timer_elapsed(app_switcher_timer) > app_switcher_timeout;
 }
 
 void app_switch(uint16_t direction_key) {

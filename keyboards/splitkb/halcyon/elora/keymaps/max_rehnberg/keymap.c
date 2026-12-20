@@ -19,25 +19,12 @@
 static uint8_t sentence_case_on_synced     = 0;
 static uint8_t sentence_case_primed_synced = 0;
 
-enum layers {
-    L_GALLIUM = 0,
-    L_SYM,
-    L_NUM,
-    L_MS,
-    L_NAV,
-    L_ADJUST,
-};
-
 #define PREFIX LCMD(KC_SPC)
 #define BKSLSH LSA(KC_7)
 #define PERC LSFT(KC_5)
 // Aliases for readability
 #define GALLIUM DF(L_GALLIUM)
 
-#define MOUSE LT(L_MS, KC_NO)
-#define SPC_NUM LT(L_NUM, KC_SPC)
-#define TAB_NAV LT(L_NAV, KC_TAB)
-#define ENT_SYM LT(L_SYM, KC_ENT)
 #define ADJUST MO(L_ADJUST)
 #define OSFT OSM(MOD_LSFT) // One-shot Shift
 
@@ -55,7 +42,7 @@ enum layers {
 #define PASTE LCMD(KC_V)
 
 // Macros
-enum custom_keycodes { MS_DBL = SAFE_RANGE, APP_KNB, APP_CW, APP_CCW, LEAD, LARCANE, RARCANE };
+enum custom_keycodes { MS_DBL = SAFE_RANGE, APP_KNB, APP_CW, APP_CCW, LEAD, LARCANE, RARCANE, POSS };
 #define SCASE SENTENCE_CASE_TOGGLE                      // Alias for built-in Sentence Case toggle
 #define SFTLLCK LSFT_T(KC_0)                            // Locks layer on tap, shift on hold. KC_0 is arbitrary placeholder
 #define MEH_LD MT(MOD_LCTL | MOD_LALT | MOD_LSFT, LEAD) // Meh or Leader
@@ -69,7 +56,7 @@ enum combo_events {
 
 const uint16_t PROGMEM arng_combo[]     = {GH_RHM3, SE_O, COMBO_END};   // Å
 const uint16_t PROGMEM adia_combo[]     = {GH_RHM2, SE_U, COMBO_END};   // Ä
-const uint16_t PROGMEM odia_combo[]     = {GH_RHM3, SE_DOT, COMBO_END}; // Ö
+const uint16_t PROGMEM odia_combo[]     = {GH_RHM3, MSE_DOT, COMBO_END}; // Ö
 const uint16_t PROGMEM alt_bspc_combo[] = {GH_RHM2, KC_BSPC, COMBO_END};
 
 combo_t key_combos[] = {
@@ -138,23 +125,24 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |Hypr/Esc|   N/ |   R/ |   T/ |   C/ |   G  |                               |   K  |   H/ |   A/ |   E/ |   I/ |Hypr/Esc|
  * |        | LCTL | LALT | LSHFT|  LGUI|      |                               |      | RGUI | RSFT | RALT | RCTL |        |
  * |--------+------+------+------+------+------+--------------.  ,--------------+-----+------+------+------+------+--------|
- * |CapsWord|   X  |   Q  |   M  |   P  |   Z  | BSPC/|OS(SFT)|  |OS(SFT)|Leader|  :  |   F  |   .  |   ,  |   -  |  DEL   |
- * |        |      |      |      |      |      | MEH  |       |  |       |/MEH  |     |      |      |      |      |        |
+ * |CapsWord|   X  |   Q  |   M  |   P/ |   Z  | BSPC |OS(SFT)|  |OS(SFT)|Leader|  :  |   F/ |   ./ |   ,  |   -  |  DEL   |
+ * |        |      |      |      |  SYM |      |      |       |  |       |/MEH  |     |  NAV | MOUSE|      |      |        |
  * `----------------------+------+------+------+------+-------|  |------+------+------+------+------+----------------------'
- *                        |Adjust|PREFIX|   S  |Space/|   *   |  |   *   |Enter/| TAB/ |PREFIX|Sentence |
- *                        |      |      |      |NUM   |       |  |       | SYM  | NAV  |MOUSE |Case     |
+ *                        |Adjust|PREFIX|Enter/|  S/  | LArc  |  | RArc  |Space/| TAB/ |PREFIX|Sentence |
+ *                        |      |      | SYM  | NUM  |       |  |       |MOUSE | NAV  |      |Case     |
  *                        `-----------------------------------'  `-------------------------------------'
  * ,-----------------------------------.                                              ,-----------------------------------.
- * | MUTE | ____ | _____ | ____ | ____ |                                              | MUTE | ____ | _____ | ____ | ____ |
+ * |AppSel| ____ | _____ | ____ | ____ |                                              | ____ | ____ | _____ | ____ | ____ |
+ * |/Mute |      |       |      |      |                                              |      |      |       |      |      |
  * `-----------------------------------'                                              `-----------------------------------'
  */
     [L_GALLIUM] = LAYOUT_elora_hlc(
      KC_F1   , KC_F2  , KC_F3  ,  KC_F4  , KC_F5 , KC_F6  ,                                       KC_F7  ,  KC_F8  , KC_F9  , KC_F10 , KC_F11 , KC_F12 ,
      BKSLSH  , SE_B   ,  SE_L  ,  SE_D   , SE_W  , SE_V   ,                                       SE_J   ,  SE_Y   , SE_O   , SE_U   , SE_EXLM, SE_SLSH ,
      HYPR_ESC, GH_LHM1,GH_LHM2,  GH_LHM3, GH_LHM4, KC_G   ,                                       SE_K   ,  GH_RHM4, GH_RHM3, GH_RHM2, GH_RHM1, HYPR_ESC,
-     CW_TOGG , SE_X ,  SE_Q   ,  SE_M   , SE_P   , SE_Z   , BSPC_MEH, OSFT,      OSFT   , MEH_LD,SE_COLN,  SE_F   , KC_DOT , KC_COMM, SE_MINS,  KC_DEL  ,
-                                 ADJUST , PREFIX , SE_S   , SPC_NUM , LARCANE,   RARCANE, ENT_SYM, TAB_NAV,  MOUSE , SCASE  ,
-     KC_MUTE, KC_NO,  KC_NO, KC_NO, KC_NO,                                                          KC_MUTE, KC_NO, KC_NO, KC_NO, KC_NO
+     CW_TOGG , SE_X ,  SE_Q   ,  SE_M   , SYM_P  , SE_Z   , BSPC_MEH, OSFT,      OSFT   , MEH_LD,SE_COLN,  NAV_F  , MSE_DOT, KC_COMM, SE_MINS,  KC_DEL  ,
+                                 ADJUST , PREFIX , ENT_SYM, S_NUM   , LARCANE,   RARCANE, SPC_MS , TAB_NAV,  PREFIX , SCASE  ,
+     APP_KNB, KC_NO,  KC_NO, KC_NO, KC_NO,                                                          KC_NO  , KC_NO, KC_NO, KC_NO, KC_NO
     ),
 
 /*
@@ -165,9 +153,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
  * |        |  <   |  >   |  #   |  "   |  |   |                              |   ?  |  )   |  ]   |  }   |  !   |        |
  * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
- * |        |      |  *   |  +   |  =   |  _   |                              |   $  |  (   |  [   |  {   |  ~   |        |
+ * |        |      |  *   |  +   |  =   |  _   |                              |   $  |  (   |  [   |  {   |  ~   |  's␣   |
  * |--------+------+------+------+------+------+-------------.  ,-------------+------+------+------+------+------+--------|
- * | Shift/ |      |      |      |  &   |  @   |      |      |  |      |      |   '  |  %   |  ^   |  ;   |back  | Shift/ |
+ * | Shift/ |      |      |      |  &   |  @   |  $   |      |  |      |      |   '  |  %   |  ^   |  ;   |back  | Shift/ |
  * | lock   |      |      |      |      |      |      |      |  |      |      |      |      |      |      |tick  | lock   |
  * `----------------------+------+------+------+------+------|  |------+------+------+------+------+----------------------'
  *                        |      |      |      |      |      |  |      |      |      |      |      |
@@ -180,7 +168,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [L_SYM] = LAYOUT_elora_hlc(
       _______, _______, _______, _______, _______, _______,                                         _______, _______ ,_______, _______  , _______, _______,
       KC_NO  , KC_GRV ,S(KC_GRV),SE_HASH, SE_DQUO, A(KC_7),                                         SE_QUES, SE_RPRN ,SE_RBRC, LSA(KC_9), _______, KC_NO  ,
-      HYPR_ESC, KC_NO , SE_ASTR ,SE_PLUS, SE_EQL , SE_UNDS,                                         SE_DLR , SE_LPRN ,SE_LBRC, LSA(KC_8), SE_TILD, HYPR_ESC,
+      KC_NO  , KC_NO , SE_ASTR ,SE_PLUS, SE_EQL , SE_UNDS,                                         SE_DLR , SE_LPRN ,SE_LBRC, LSA(KC_8), SE_TILD, POSS   ,
       SFTLLCK, KC_NO  , KC_NO   , KC_NO , SE_AMPR, SE_AT  , SE_DLR, _______,     _______, _______,  SE_QUOT, PERC    ,SE_CIRC, SE_SCLN  , SE_ACUT, SFTLLCK,
                                 _______, _______, _______, _______, _______,     _______, _______,  _______, _______, _______,
      _______, _______,  _______, _______, _______,                                                               _______, _______, _______, _______, _______
@@ -213,24 +201,24 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
       HYPR_ESC,KC_NO  , KC_LEFT, KC_DOWN, KC_RIGHT, KC_NO  ,                                          SE_EQL , NV_RHM4, NV_RHM3, NV_RHM2, NV_RHM1, HYPR_ESC,
       SFTLLCK, KC_NO  , KC_HOME, KC_NO  , KC_END  , _______, _______,    _______, _______,  _______,  SE_MINS, KC_1   , KC_2   , KC_3   , PERC   , SFTLLCK,
                                  _______, _______ , _______, _______,    _______, _______,  _______,  KC_0, KC_GRV , S(KC_GRV),
-      _______, _______,  _______, _______, _______ ,                                                            APP_KNB, _______, _______, _______, _______
+      _______, _______,  _______, _______, _______ ,                                                            _______, _______, _______, _______, _______
     ),
 
  /*
- * Nav Layer: Numpad
+ * Num Layer: Numbers on both hands
  *
  * ,-------------------------------------------.                              ,-------------------------------------------.
  * |   F1   |  F2  |  F3  |  F4  |  F5  |  F6  |                              |  F7  |  F8  |  F9  |  F10 |  F11 |   F12  |
  * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
- * |        |      |      |      |      |      |                              |   +  |  7   |  8   |   9  |   *  |        |
+ * |        |      |  7   |  8   |  9   |      |                              |      |  7   |  8   |   9  |      |        |
  * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
- * |        | CTRL | OPT  |Shift | GUI  |      |                              |   =  |  4/  |  5/  |  6/  |   /  |        |
- * |        |      |      |      |      |      |                              |      |      |      |      |      |        |
+ * |        | GUI  |  4/  |  5/  |  6/  |      |                              |      |  4/  |  5/  |  6/  | GUI  |        |
+ * |        |      | LALT | LSFT | LCTL |      |                              |      | LCTL | LSFT | LALT |      |        |
  * |--------+------+------+------+------+------+-------------.  ,-------------+------+------+------+------+------+--------|
- * | Shift/ |      |      |      |      |      |      |      |  |      |      |   -  |  1/  |  2/  |  3/  |  %/  | Shift/ |
+ * | Shift/ |      |  1   |  2   |  3   |  .   |      |      |  |      |      |   '  |  1   |  2   |  3   |      | Shift/ |
  * | lock   |      |      |      |      |      |      |      |  |      |      |      |      |      |      |      | lock   |
  * `----------------------+------+------+------+------+------|  |------+------+------+------+------+----------------------'
- *                        |      |      |      |      |      |  |      |      |   0  |  <   |  >   |
+ *                        |      |  0   |      |      |      |  |      |      |   0  |      |      |
  *                        |      |      |      |      |      |  |      |      |      |      |      |
  *                        `----------------------------------'  `----------------------------------'
  * ,-----------------------------------.                                              ,-----------------------------------.
@@ -239,11 +227,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  */
     [L_NUM] = LAYOUT_elora_hlc(
       KC_F1  , KC_F2  , KC_F3  , KC_F4  , KC_F5  , KC_F6  ,                                          KC_F7  , KC_F8  , KC_F9  , KC_F10 , KC_F11 , KC_F12 ,
-      _______, KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_NO  ,                                          SE_PLUS, KC_7   , KC_8   , KC_9   , SE_ASTR, KC_NO,
-      _______, KC_HM1 , KC_HM2 , KC_HM3 , KC_HM4 , KC_NO  ,                                          SE_EQL , KC_4   , KC_5   , KC_6   , SE_SLSH, KC_NO,
-      SFTLLCK, KC_NO  , KC_NO  , KC_NO  , KC_NO  , _______, _______,   _______,_______,  _______,    SE_MINS, KC_1   , KC_2   , KC_3   , PERC   , SFTLLCK,
-                                _______, _______ , _______, _______, _______,   _______, _______,    KC_0   , KC_GRV , S(KC_GRV),
-     _______, _______       ,  _______, _______, _______ ,                                                            APP_KNB, _______, _______, _______, _______
+      KC_NO  , KC_NO  , KC_7   , KC_8   , KC_9   , KC_NO  ,                                          KC_NO  , KC_7   , KC_8   , KC_9   , KC_NO  , KC_NO  ,
+      KC_NO  , KC_HM1 , NM_LHM2, NM_LHM3, NM_LHM4, KC_NO  ,                                          KC_NO  , NV_RHM4, NV_RHM3, NV_RHM2, KC_HM1 , KC_NO  ,
+      SFTLLCK, KC_NO  , KC_1   , KC_2   , KC_3   , KC_DOT , _______,   _______,_______,  _______,    SE_QUOT, KC_1   , KC_2   , KC_3   , KC_NO  , SFTLLCK,
+                                KC_NO  , KC_0    , KC_NO  , _______, _______,   _______, _______,    KC_0   , KC_NO  , KC_NO  ,
+     _______, _______       ,  _______, _______, _______ ,                                                            _______, _______, _______, _______, _______
     ),
 
 /*
@@ -252,11 +240,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * ,-------------------------------------------.                              ,-------------------------------------------.
  * |        |      |      |      |      |      |                              |      |      |      |      |      |        |
  * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
- * |        | ←Whl | ↑Whl |  ↑   | ↓Whl | →Whl |                              |      |      |      |      |      |        |
+ * |        |      | ↑Whl |  ↑   | ↓Whl |      |                              |      |      |      |      |      |        |
  * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
- * |        |      |  ←   |  ↓   | →    |      |                              |      | Acl0 | Acl1 | Acl2 |      |        |
+ * |        | ←Whl |  ←   |  ↓   | →    | →Whl |                              |      | Acl0 | Acl1 | Acl2 |      |        |
  * |--------+------+------+------+------+------+-------------.  ,-------------+------+------+------+------+------+--------|
- * | Shift/ |      | Acl0 | Acl1 | Acl2 |      |Lock  |      |  |      |      |      |      |      |      |      | Shift/ |
+ * | Shift/ |      |      |      |      |      |      |      |  |      |      |      |      |      |      |      | Shift/ |
  * | lock   |      |      |      |      |      |      |      |  |      |      |      |      |      |      |      | lock   |
  * `----------------------+------+------+------+------+------|  |------+------+------+------+------+----------------------'
  *                        |      |Middle|Double|Left  |Right |  |      |      |      |      |      |
@@ -268,9 +256,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  */
     [L_MS] = LAYOUT_elora_hlc(
       KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_NO   ,                                          _______, _______, _______, _______, _______, _______,
-      KC_NO  , MS_WHLL, MS_WHLU, MS_UP  , MS_WHLD, MS_WHLR ,                                          _______, KC_NO  , KC_NO  , KC_NO  , _______, _______,
-      _______, KC_NO  , MS_LEFT, MS_DOWN, MS_RGHT, KC_NO   ,                                          _______, MS_ACL0, MS_ACL1, MS_ACL2, _______, _______,
-      SFTLLCK, KC_NO  , MS_ACL0, MS_ACL1, MS_ACL2, KC_NO   , _______, _______,      _______, _______, _______, KC_NO  , KC_NO  , KC_NO  , _______, SFTLLCK,
+      KC_NO  , KC_NO  , MS_WHLU, MS_UP  , MS_WHLD, KC_NO   ,                                          _______, KC_NO  , KC_NO  , KC_NO  , _______, _______,
+      _______, MS_WHLL, MS_LEFT, MS_DOWN, MS_RGHT, MS_WHLR ,                                          _______, MS_ACL0, MS_ACL1, MS_ACL2, _______, _______,
+      SFTLLCK, KC_NO  , KC_NO  , KC_NO  , KC_NO  , KC_NO   , _______, _______,      _______, _______, _______, KC_NO  , KC_NO  , KC_NO  , _______, SFTLLCK,
                                  _______, MS_BTN3, MS_DBL  , MS_BTN1, MS_BTN2,      _______, _______, _______, _______, _______,
      _______, _______,  _______, _______, _______,                                                            _______, _______, _______, _______, _______
     ),
@@ -280,7 +268,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * ,-------------------------------------------.                              ,-------------------------------------------.
  * |        |      |      |      |      |      |                              |      |      |      |      |      | PWR    |
  * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
- * |  BOOT  |      |      |QWERTY|      |      |                              |      |      |      |      |      |        |
+ * |  BOOT  |      |      |QWERTY|      |      |                              |      |      |      |      |      |  BOOT  |
  * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
  * |        |      |      |Gallium|     |      |                              | TOG  | SAI  | HUI  | VAI  | MOD  |        |
  * |--------+------+------+------+------+------+-------------.  ,-------------+------+------+------+------+------+--------|
@@ -295,7 +283,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  */
     [L_ADJUST] = LAYOUT_elora_hlc(
       _______, _______, _______, _______, _______, _______,                                       _______, _______, _______, _______, _______, KC_PWR ,
-      QK_BOOT, _______, _______, _______, _______, _______,                                       _______, _______, _______, _______, _______, _______,
+      QK_BOOT, _______, _______, _______, _______, _______,                                       _______, _______, _______, _______, _______, QK_BOOT,
       RM_NEXT, _______, _______, _______, _______, _______,                                       RM_TOGG, RM_SATU, RM_HUEU, RM_VALU, RM_NEXT, _______,
       RM_PREV, _______, _______, _______, _______, _______,_______, _______, _______, _______, _______, RM_SATD, RM_HUED, RM_VALD, RM_PREV, _______,
                                 _______, _______, _______, _______,_______, _______, _______, CG_TOGG, _______, _______,
@@ -404,6 +392,22 @@ static bool process_leader_layer_passthrough(uint16_t keycode, keyrecord_t *reco
 
 // Combo key handling
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (keycode != LARCANE && keycode != RARCANE) {
+        arcane_other_key(record);
+    }
+
+    // Held mouse layer keys go through ploopy.c so the automatic mouse layer
+    // timeout cannot switch the layer off while one of them is held.
+    switch (keycode) {
+        case SPC_MS:
+        case MSE_DOT:
+            if (record->tap.count == 0) {
+                ploopy_mouse_hold(record->event.pressed);
+                return false;
+            }
+            break;
+    }
+
     if (leader_sequence_active()) {
         if (!process_leader_layer_passthrough(keycode, record)) {
             return false;
@@ -430,6 +434,15 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 }
                 break;
 
+            // While the app switcher is active, tapping E stops or restarts
+            // its timeout.
+            case GH_RHM2:
+                if (app_switcher_active && record->tap.count) {
+                    toggle_app_switcher_pause();
+                    return false;
+                }
+                break;
+
             // App switcher controls
             case APP_CW:
                 app_switch(KC_LEFT);
@@ -438,12 +451,27 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 app_switch(KC_RIGHT);
                 return false;
             case APP_KNB:
-                end_app_switcher_with_selection();
+                // Selects in the app switcher, otherwise mutes.
+                if (app_switcher_active) {
+                    end_app_switcher_with_selection();
+                } else {
+                    tap_code(KC_MUTE);
+                }
                 return false;
 
             // Mouse double click
             case MS_DBL:
                 double_tap(MS_BTN1);
+                return false;
+
+            // Possessive 's followed by a space. A following Arcane key acts
+            // on the space.
+            case POSS:
+                tap_code16(SE_QUOT);
+                tap_code(KC_S);
+                tap_code(KC_SPC);
+                set_last_keycode(KC_SPC);
+                set_last_mods(0);
                 return false;
         }
     }
@@ -470,12 +498,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 return false;
             }
             break;
-        case MOUSE:
-            if (record->tap.count && record->event.pressed) {
-                tap_code16(PREFIX);  // Send Ctrl+Space on tap
-                return false;
-            }
-            return true;  // Let QMK handle hold (layer activation)
     }
 
     return true;
@@ -727,36 +749,84 @@ bool caps_word_press_user(uint16_t keycode) {
 }
 
 
-// Keep Flow Tap's normal eligibility rules, but shorten the window for Space/NUM.
+// Keep Flow Tap's normal eligibility rules, but use a shorter window for
+// S/Num and a longer one for the Cmd and Alt home row mods. Tab/Nav and
+// Hyper/Esc are plain taps within FLOW_TAP_TERM of any key.
 uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t* record, uint16_t prev_keycode) {
+    switch (keycode) {
+        case TAB_NAV:
+        case HYPR_ESC:
+            return FLOW_TAP_TERM;
+    }
+
     if (!is_flow_tap_key(keycode) || !is_flow_tap_key(prev_keycode)) {
         return 0;
     }
 
-    return keycode == SPC_NUM ? SPC_NUM_FLOW_TAP_TERM : FLOW_TAP_TERM;
+    if (keycode == S_NUM) {
+        return S_NUM_FLOW_TAP_TERM;
+    }
+
+    if (IS_QK_MOD_TAP(keycode) && (QK_MOD_TAP_GET_MODS(keycode) & (MOD_LALT | MOD_LGUI))) {
+        return STRICT_FLOW_TAP_TERM;
+    }
+
+    return FLOW_TAP_TERM;
 }
 
+
+uint16_t get_tapping_term(uint16_t keycode, keyrecord_t* record) {
+    return keycode == HYPR_ESC ? HYPR_ESC_TAPPING_TERM : TAPPING_TERM;
+}
+
+
+// These keys switch to their layer or modifier as soon as another key is
+// pressed, as long as Chordal Hold allows that key.
+bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t* record) {
+    switch (keycode) {
+        case ENT_SYM:
+        case TAB_NAV:
+        case HYPR_ESC:
+            return true;
+    }
+    return false;
+}
+
+
+// True for the right home row keys H, A, E, I and Esc, by matrix position.
+static bool is_right_home_row_key(keypos_t key) {
+    if (chordal_hold_handedness(key) != 'R') {
+        return false;
+    }
+
+    switch (keymap_key_to_keycode(L_GALLIUM, key)) {
+        case GH_RHM4:
+        case GH_RHM3:
+        case GH_RHM2:
+        case GH_RHM1:
+        case HYPR_ESC:
+            return true;
+    }
+    return false;
+}
 
 
 // Chorded hold behavior, overrides default to allow some one-handed chords.
 bool get_chordal_hold(uint16_t tap_hold_keycode, keyrecord_t* tap_hold_record,
                       uint16_t other_keycode, keyrecord_t* other_record) {
-    // Exceptionally allow selected one-handed chords.
     switch (tap_hold_keycode) {
+        // These hold with keys from either hand.
         case ENT_SYM:
-            return true;
-        case SPC_NUM:
-            if (other_keycode == KC_D || other_keycode == GH_LHM3 ||
-                other_keycode == GH_LHM2 || other_keycode == GH_LHM4 ||
-                other_keycode == KC_B || other_keycode == KC_N || other_keycode == KC_X) {
-                return true;
-            }
-            break;
+        case S_NUM:
         case HYPR_ESC:
-            if (other_keycode == KC_UP || other_keycode == KC_DOWN ||
-                other_keycode == KC_LEFT || other_keycode == KC_RIGHT) {
-                return true;
-            }
+            return true;
+
+        // Tab/Nav holds with any left-hand key, where the arrows are, and with
+        // the right home row, so the right-hand mods can be held first. Any
+        // other right-hand key means Tab.
+        case TAB_NAV:
+            return chordal_hold_handedness(other_record->event.key) == 'L' ||
+                   is_right_home_row_key(other_record->event.key);
     }
     // Otherwise defer to the opposite hands rule.
     return get_chordal_hold_default(tap_hold_record, other_record);

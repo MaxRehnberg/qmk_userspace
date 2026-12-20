@@ -7,6 +7,7 @@
 // Shared LED Groups
 
 static const uint8_t arrow_keys_left[]        = {LED_ARROW_UP, LED_ARROW_DOWN, LED_ARROW_LEFT, LED_ARROW_RIGHT};
+static const uint8_t num_pad_left[]           = {9, 14, 15, 16, 20, 21, 22, 26, 27, 28};
 static const uint8_t num_pad_right[]          = {RGB_RIGHT_LED(8), RGB_RIGHT_LED(14), RGB_RIGHT_LED(15), RGB_RIGHT_LED(16), RGB_RIGHT_LED(20), RGB_RIGHT_LED(21), RGB_RIGHT_LED(22), RGB_RIGHT_LED(26), RGB_RIGHT_LED(27), RGB_RIGHT_LED(28)};
 static const uint8_t backplate_both[]         = {0, 1, 2, 3, 4, 5, RGB_RIGHT_LED(0), RGB_RIGHT_LED(1), RGB_RIGHT_LED(2), RGB_RIGHT_LED(3), RGB_RIGHT_LED(4), RGB_RIGHT_LED(5)};
 static const uint8_t mouse_accel_keys_right[] = {RGB_RIGHT_LED(20), RGB_RIGHT_LED(21), RGB_RIGHT_LED(22)};
@@ -20,13 +21,14 @@ static const uint8_t oneshot_shift_underglow_both[] = {LED_ONESHOT_SHIFT_UNDERGL
 static const uint8_t oneshot_shift_thumb_both[]     = {11, RGB_RIGHT_LED(11)};
 
 // Layer Configurations
-const layer_rgb_config_t num_layer_config   = {(const led_rgb_config_t[]){RGB_CONFIG_ARRAY(85, 255, 100, num_pad_right, ARRAY_SIZE(num_pad_right)), // Green numpad keys
-                                                                          RGB_CONFIG_SINGLE(85, 255, 100, 7)},
-                                               2};
+const layer_rgb_config_t num_layer_config   = {(const led_rgb_config_t[]){RGB_CONFIG_ARRAY(85, 255, 100, num_pad_left, ARRAY_SIZE(num_pad_left)),   // Green numpad keys
+                                                                          RGB_CONFIG_ARRAY(85, 255, 100, num_pad_right, ARRAY_SIZE(num_pad_right)), // Green numpad keys
+                                                                          RGB_CONFIG_SINGLE(85, 255, 100, LED_THUMB_KEY_1)},                        // S/Num key
+                                               3};
 const layer_rgb_config_t mouse_layer_config = {(const led_rgb_config_t[]){
                                                    RGB_CONFIG_ARRAY(43, 255, 175, arrow_keys_left, ARRAY_SIZE(arrow_keys_left)),               // Yellow arrow keys
                                                    RGB_CONFIG_ARRAY(85, 255, 175, mouse_accel_keys_right, ARRAY_SIZE(mouse_accel_keys_right)), // Green acceleration keys
-                                                   RGB_CONFIG_SINGLE(43, 255, 175, RGB_RIGHT_LED(LED_THUMB_KEY_3)),                            // Yellow layer indicator
+                                                   RGB_CONFIG_SINGLE(43, 255, 175, RGB_RIGHT_LED(LED_THUMB_KEY_1)),                            // Yellow Space/Mouse key
                                                    RGB_CONFIG_ARRAY(43, 255, 100, backplate_both, ARRAY_SIZE(backplate_both)),                 // Yellow backplate
                                                },
                                                4};
@@ -38,11 +40,11 @@ const layer_rgb_config_t nav_layer_config = {(const led_rgb_config_t[]){
                                              },
                                              3};
 
-static const uint8_t sym_key_right = RGB_RIGHT_LED(7);
+static const uint8_t sym_key = LED_THUMB_KEY_2; // Enter/Sym on the left thumb
 
 static const led_rgb_config_t symbol_layer_configs[] = {
     RGB_CONFIG_ARRAY(200, 255, 150, alpha_keys_both, ARRAY_SIZE(alpha_keys_both)), // Purple symbol keys
-    RGB_CONFIG_SINGLE(200, 255, 150, sym_key_right),                               // Purple symbol key
+    RGB_CONFIG_SINGLE(200, 255, 150, sym_key),                                     // Purple symbol key
     RGB_CONFIG_ARRAY(200, 255, 100, backplate_both, ARRAY_SIZE(backplate_both))    // Purple backplate
 };
 
