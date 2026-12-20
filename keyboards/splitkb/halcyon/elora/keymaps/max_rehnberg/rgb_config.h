@@ -87,7 +87,6 @@ void set_layer_rgb_by_configs(const layer_rgb_config_t *config);
 // External configuration declarations
 extern const layer_rgb_config_t mouse_layer_config;
 extern const layer_rgb_config_t nav_layer_config;
-extern const layer_rgb_config_t adjust_layer_config;
 extern const layer_rgb_config_t symbol_layer_config;
 extern const layer_rgb_config_t base_layer_config;
 extern const layer_rgb_config_t bootloader_config;
@@ -98,3 +97,15 @@ extern const layer_rgb_config_t sentence_case_primed_layer_config;
 extern const layer_rgb_config_t oneshot_shift_layer_config;
 extern const layer_rgb_config_t num_layer_config;
 void set_game_rgb(bool extra);
+void set_adjust_rgb(bool gaming);
+void set_flashy_backplate(void);
+
+// Flashy profile and backplate settings
+void     lighting_init(void);
+uint16_t lighting_packed(void);
+void     lighting_set_packed(uint16_t packed);
+bool     lighting_is_flashy(void);
+void     lighting_toggle_flashy(void);
+void     lighting_next_backplate_mode(void);
+void     lighting_next_backplate_hue(void);
+void     lighting_next_backplate_brightness(void);

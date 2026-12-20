@@ -44,7 +44,7 @@ static uint8_t sentence_case_primed_synced = 0;
 #define PASTE LCMD(KC_V)
 
 // Macros
-enum custom_keycodes { MS_DBL = SAFE_RANGE, APP_KNB, APP_CW, APP_CCW, LEAD, LARCANE, RARCANE, POSS };
+enum custom_keycodes { MS_DBL = SAFE_RANGE, APP_KNB, APP_CW, APP_CCW, LEAD, LARCANE, RARCANE, POSS, FLASHY, BP_MODE, BP_HUE, BP_BRI };
 #define SCASE SENTENCE_CASE_TOGGLE                      // Alias for built-in Sentence Case toggle
 #define SFTLLCK LSFT_T(KC_0)                            // Locks layer on tap, shift on hold. KC_0 is arbitrary placeholder
 #define MEH_LD MT(MOD_LCTL | MOD_LALT | MOD_LSFT, LEAD) // Meh or Leader
@@ -327,16 +327,20 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      _______, _______,  _______, _______, _______,                                                            _______, _______, _______, _______, _______
     ),
 /*
- * Adjust Layer: Default layer settings, RGB
+ * Adjust Layer: Base layout, lighting profile, backplate and RGB effect
+ *
+ * Left: the middle-finger column picks the profile (Flashy on/off, Gallium,
+ * Gaming); the index-finger column steps the flashy backplate's mode, hue and
+ * brightness. Right: QMK's RGB effect for the keys in the flashy profile.
  *
  * ,-------------------------------------------.                              ,-------------------------------------------.
  * |        |      |      |      |      |      |                              |      |      |      |      |      | PWR    |
  * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
- * |  BOOT  |      |      |      |      |      |                              |      |      |      |      |      |  BOOT  |
+ * |  BOOT  |      |      |Flashy|BPMode|      |                              |      |      |      |      |      |  BOOT  |
  * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
- * |        |      |      |Gallium|     |      |                              | TOG  | SAI  | HUI  | VAI  | MOD  |        |
+ * |        |      |      |Gallium|BPHue|      |                              | TOG  | SAI  | HUI  | VAI  | MOD  |        |
  * |--------+------+------+------+------+------+-------------.  ,-------------+------+------+------+------+------+--------|
- * |        |      |      |Gaming|      |      |      |      |  |      |      |      | SAD  | HUD  | VAD  | RMOD |        |
+ * |        |      |      |Gaming|BPBri |      |      |      |  |      |      |      | SAD  | HUD  | VAD  | RMOD |        |
  * `----------------------+------+------+------+------+------|  |------+------+------+------+------+----------------------'
  *                        |      |      |      |      |      |  |      |      |CG_   |      |      |
  *                        |      |      |      |      |      |  |      |      |TOGG  |      |      |
@@ -347,9 +351,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  */
     [L_ADJUST] = LAYOUT_elora_hlc(
       _______, _______, _______, _______, _______, _______,                                       _______, _______, _______, _______, _______, KC_PWR ,
-      QK_BOOT, _______, _______, _______, _______, _______,                                       _______, _______, _______, _______, _______, QK_BOOT,
-      RM_NEXT, _______, _______, GALLIUM, _______, _______,                                       RM_TOGG, RM_SATU, RM_HUEU, RM_VALU, RM_NEXT, _______,
-      RM_PREV, _______, _______, GAMING , _______, _______,_______, _______, _______, _______, _______, RM_SATD, RM_HUED, RM_VALD, RM_PREV, _______,
+      QK_BOOT, _______, _______, FLASHY , BP_MODE, _______,                                       _______, _______, _______, _______, _______, QK_BOOT,
+      _______, _______, _______, GALLIUM, BP_HUE , _______,                                       RM_TOGG, RM_SATU, RM_HUEU, RM_VALU, RM_NEXT, _______,
+      _______, _______, _______, GAMING , BP_BRI , _______,_______, _______, _______, _______, _______, RM_SATD, RM_HUED, RM_VALD, RM_PREV, _______,
                                 _______, _______, _______, _______,_______, _______, _______, CG_TOGG, _______, _______,
      _______, _______,  _______, _______, _______,                                                      _______, _______, _______, _______, _______
     ),
@@ -409,6 +413,10 @@ bool remember_last_key_user(uint16_t keycode, keyrecord_t* record,
         case APP_CW:
         case APP_CCW:
         case APP_KNB:
+        case FLASHY:
+        case BP_MODE:
+        case BP_HUE:
+        case BP_BRI:
             return false;  // Magic keys will ignore the above keycodes.
     }
     return true;  // Other keys can be repeated.
@@ -530,6 +538,20 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 double_tap(MS_BTN1);
                 return false;
 
+            // Lighting profile and backplate keys on Adjust.
+            case FLASHY:
+                lighting_toggle_flashy();
+                return false;
+            case BP_MODE:
+                lighting_next_backplate_mode();
+                return false;
+            case BP_HUE:
+                lighting_next_backplate_hue();
+                return false;
+            case BP_BRI:
+                lighting_next_backplate_brightness();
+                return false;
+
             // Possessive 's followed by a space. A following Arcane key acts
             // on the space.
             case POSS:
@@ -583,6 +605,18 @@ void sentence_case_primed_sync_handler(uint8_t in_size, const void* in_data,
     }
 }
 
+static bool lighting_save_pending = false;
+
+void lighting_sync_handler(uint8_t in_size, const void* in_data,
+                           uint8_t out_size, void* out_data) {
+    uint16_t packed;
+    if (in_size == sizeof(packed)) {
+        memcpy(&packed, in_data, sizeof(packed));
+        lighting_set_packed(packed);
+        lighting_save_pending = true; // Saved from the main loop, not here.
+    }
+}
+
 static bool is_gaming(void) {
     return get_highest_layer(default_layer_state) == L_GAME;
 }
@@ -605,6 +639,8 @@ void keyboard_post_init_user(void) {
     transaction_register_rpc(SENTENCE_CASE_SYNC, sentence_case_sync_handler);
     transaction_register_rpc(SENTENCE_CASE_PRIMED_SYNC, sentence_case_primed_sync_handler);
     transaction_register_rpc(LEADER_SYNC, keymap_leader_sync_handler);
+    transaction_register_rpc(LIGHTING_SYNC, lighting_sync_handler);
+    lighting_init();
     ploopy_init(L_MS);
 }
 
@@ -636,6 +672,18 @@ void housekeeping_task_user(void) {
             transaction_rpc_send(LEADER_SYNC, sizeof(now_leader), &now_leader);
             last_leader = now_leader;
         }
+
+        // Lighting settings: resend until the other half has them.
+        static uint16_t last_lighting = 0;
+        uint16_t        now_lighting  = lighting_packed();
+        if (now_lighting != last_lighting && is_transport_connected() &&
+            transaction_rpc_send(LIGHTING_SYNC, sizeof(now_lighting), &now_lighting)) {
+            last_lighting = now_lighting;
+        }
+    } else if (lighting_save_pending) {
+        // Keep the same lighting settings on both halves, whichever has the cable.
+        lighting_save_pending = false;
+        eeconfig_update_user(lighting_packed());
     }
 }
 
@@ -666,7 +714,6 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         [L_NUM]    = &num_layer_config,
         [L_MS]     = &mouse_layer_config,
         [L_NAV]    = &nav_layer_config,
-        [L_ADJUST] = &adjust_layer_config,
     };
 
     const uint8_t layer = get_highest_layer(layer_state);
@@ -675,13 +722,18 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     if (is_gaming()) {
         set_game_rgb(layer == L_GAME_EXTRA);
         if (layer == L_ADJUST) {
-            set_layer_rgb_by_configs(&adjust_layer_config);
+            set_adjust_rgb(true);
         }
         return false;
     }
 
-    // set base color on all keys
-    set_layer_rgb_by_configs(&base_layer_config);
+    if (lighting_is_flashy()) {
+        // Flashy profile: QMK's RGB effect shows on the keys.
+        set_flashy_backplate();
+    } else {
+        // set base color on all keys
+        set_layer_rgb_by_configs(&base_layer_config);
+    }
 
     if (is_caps_word_on()) {
         set_layer_rgb_by_configs(&caps_word_layer_config);
@@ -704,6 +756,11 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         set_layer_rgb_by_configs(&sentence_case_primed_layer_config);
     } else if (sentence_case_on_synced) {
         set_layer_rgb_by_configs(&sentence_case_layer_config);
+    }
+
+    // Adjust last, so its key colours are never covered.
+    if (layer == L_ADJUST) {
+        set_adjust_rgb(false);
     }
 
     return false;

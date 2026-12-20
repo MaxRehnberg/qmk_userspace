@@ -16,7 +16,6 @@ static const uint8_t mouse_accel_keys_right[] = {RGB_RIGHT_LED(20), RGB_RIGHT_LE
 static const uint8_t alpha_keys_both[] = {
     13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 25, 26, 27, 28, 29, RGB_RIGHT_LED(13), RGB_RIGHT_LED(14), RGB_RIGHT_LED(15), RGB_RIGHT_LED(16), RGB_RIGHT_LED(17), RGB_RIGHT_LED(19), RGB_RIGHT_LED(20), RGB_RIGHT_LED(21), RGB_RIGHT_LED(22), RGB_RIGHT_LED(23), RGB_RIGHT_LED(25), RGB_RIGHT_LED(26), RGB_RIGHT_LED(27), RGB_RIGHT_LED(28), RGB_RIGHT_LED(29),
 };
-static const uint8_t base_layer_keys_left[] = {15, 21}; // Gaming and Gallium on Adjust
 
 static const uint8_t oneshot_shift_underglow_both[] = {LED_ONESHOT_SHIFT_UNDERGLOW, RGB_RIGHT_LED(LED_ONESHOT_SHIFT_UNDERGLOW)};
 static const uint8_t oneshot_shift_thumb_both[]     = {11, RGB_RIGHT_LED(11)};
@@ -50,13 +49,6 @@ static const led_rgb_config_t symbol_layer_configs[] = {
 };
 
 const layer_rgb_config_t symbol_layer_config = {symbol_layer_configs, 3};
-
-// Adjust layer configuration
-const layer_rgb_config_t adjust_layer_config = {(const led_rgb_config_t[]){
-                                                    RGB_CONFIG_SINGLE(0, 255, 100, LED_ADJUST),                                            // Red adjust key
-                                                    RGB_CONFIG_ARRAY(85, 255, 175, base_layer_keys_left, ARRAY_SIZE(base_layer_keys_left)) // Green base layers
-                                                },
-                                                2};
 
 const layer_rgb_config_t caps_word_layer_config = {(const led_rgb_config_t[]){
                                                        RGB_CONFIG_SINGLE(20, 255, 100, LED_CAPS_WORD),   // Red caps word key
@@ -141,15 +133,18 @@ static void set_led_hsv(uint8_t led, hsv_t hsv) {
     rgb_matrix_set_color(led, rgb.r, rgb.g, rgb.b);
 }
 
-void set_game_rgb(bool extra) {
-    // Backplate breathes once per GAME_BREATH_PERIOD_MS. The RGB timer is
-    // shared between the halves, so both sides breathe together.
-    // The 16-bit sine takes a fine-grained phase, so the brightness changes
-    // as often as the LEDs allow.
+// Brightness between min and max that breathes once per GAME_BREATH_PERIOD_MS.
+// The RGB timer is shared between the halves, so both sides breathe together.
+// The 16-bit sine takes a fine-grained phase, so the brightness changes as
+// often as the LEDs allow.
+static uint8_t breathe(uint8_t min, uint8_t max) {
     const uint16_t phase = (uint16_t)((g_rgb_timer % GAME_BREATH_PERIOD_MS) * 65536 / GAME_BREATH_PERIOD_MS);
     const uint8_t  level = (uint8_t)(((int32_t)sin16(phase) + 32768) >> 8);
-    const uint8_t  value = GAME_BREATH_MIN + scale8(level, GAME_BREATH_MAX - GAME_BREATH_MIN);
-    const hsv_t   glow  = {extra ? GAME_EXTRA_HUE : GAME_HUE, 255, value};
+    return min + scale8(level, max - min);
+}
+
+void set_game_rgb(bool extra) {
+    const hsv_t glow = {extra ? GAME_EXTRA_HUE : GAME_HUE, 255, breathe(GAME_BREATH_MIN, GAME_BREATH_MAX)};
 
     for (uint8_t led = 0; led < RGB_MATRIX_LED_COUNT; led++) {
         set_led_hsv(led, is_backplate_led(led) ? glow : game_key_hsv(led, extra));
@@ -169,6 +164,161 @@ void set_game_rgb(bool extra) {
         hsv.v                = hsv.v + scale8(GAME_FLASH_VALUE - hsv.v, amount);
         set_led_hsv(led, hsv);
     }
+}
+
+// Lighting settings: the flashy profile for Gallium and its backplate.
+// Saved in the user EEPROM word and sent to the other half when they change.
+#define LIGHTING_FLASHY_BIT 0x0001
+#define LIGHTING_MODE_SHIFT 1 // 2 bits
+#define LIGHTING_HUE_SHIFT 3  // 4 bits
+#define LIGHTING_BRI_SHIFT 7  // 2 bits
+#define LIGHTING_VALID_BIT 0x8000
+#define BACKPLATE_HUE_STEPS 12
+
+enum backplate_mode { BACKPLATE_BREATHING, BACKPLATE_STEADY, BACKPLATE_FOLLOW, BACKPLATE_OFF, BACKPLATE_MODE_COUNT };
+
+static const uint8_t backplate_levels[] = {40, 80, 120, 160};
+
+static bool    lighting_flashy;
+static uint8_t backplate_mode;
+static uint8_t backplate_hue_step;
+static uint8_t backplate_bri_step = 2;
+
+uint16_t lighting_packed(void) {
+    return LIGHTING_VALID_BIT | (lighting_flashy ? LIGHTING_FLASHY_BIT : 0) | (backplate_mode << LIGHTING_MODE_SHIFT) | (backplate_hue_step << LIGHTING_HUE_SHIFT) | (backplate_bri_step << LIGHTING_BRI_SHIFT);
+}
+
+void lighting_set_packed(uint16_t packed) {
+    if (!(packed & LIGHTING_VALID_BIT)) {
+        return; // Nothing saved yet: keep the defaults.
+    }
+    lighting_flashy    = packed & LIGHTING_FLASHY_BIT;
+    backplate_mode     = ((packed >> LIGHTING_MODE_SHIFT) & 0x3) % BACKPLATE_MODE_COUNT;
+    backplate_hue_step = ((packed >> LIGHTING_HUE_SHIFT) & 0xF) % BACKPLATE_HUE_STEPS;
+    backplate_bri_step = ((packed >> LIGHTING_BRI_SHIFT) & 0x3) % ARRAY_SIZE(backplate_levels);
+}
+
+void lighting_init(void) {
+    lighting_set_packed((uint16_t)eeconfig_read_user());
+}
+
+static void lighting_save(void) {
+    eeconfig_update_user(lighting_packed());
+}
+
+bool lighting_is_flashy(void) {
+    return lighting_flashy;
+}
+
+void lighting_toggle_flashy(void) {
+    lighting_flashy = !lighting_flashy;
+    lighting_save();
+}
+
+void lighting_next_backplate_mode(void) {
+    backplate_mode = (backplate_mode + 1) % BACKPLATE_MODE_COUNT;
+    lighting_save();
+}
+
+void lighting_next_backplate_hue(void) {
+    backplate_hue_step = (backplate_hue_step + 1) % BACKPLATE_HUE_STEPS;
+    lighting_save();
+}
+
+void lighting_next_backplate_brightness(void) {
+    backplate_bri_step = (backplate_bri_step + 1) % ARRAY_SIZE(backplate_levels);
+    lighting_save();
+}
+
+static uint8_t backplate_hue(void) {
+    return (uint8_t)(backplate_hue_step * 256 / BACKPLATE_HUE_STEPS);
+}
+
+// The flashy profile: QMK's selected effect runs on the keys, and the
+// backplate follows the backplate settings.
+void set_flashy_backplate(void) {
+    const uint8_t level = backplate_levels[backplate_bri_step];
+    uint8_t       value;
+
+    switch (backplate_mode) {
+        case BACKPLATE_BREATHING:
+            value = breathe(level * 2 / 5, level);
+            break;
+        case BACKPLATE_STEADY:
+            value = level;
+            break;
+        case BACKPLATE_FOLLOW:
+            return; // Leave the backplate to the effect.
+        default:
+            value = 0;
+            break;
+    }
+
+    for (uint8_t i = 0; i < ARRAY_SIZE(backplate_both); i++) {
+        set_led_hsv(backplate_both[i], (hsv_t){backplate_hue(), 255, value});
+    }
+}
+
+// Adjust layer: every key lights by what it does, and the colour keys show
+// their current setting. Everything else on the keys goes dark.
+#define ADJ_FLASHY 27
+#define ADJ_GALLIUM 21
+#define ADJ_GAMING 15
+#define ADJ_BP_MODE 26
+#define ADJ_BP_HUE 20
+#define ADJ_BP_BRI 14
+#define ADJ_BOOT_LEFT 30
+#define ADJ_BOOT_RIGHT RGB_RIGHT_LED(30)
+#define ADJ_POWER RGB_RIGHT_LED(36)
+#define ADJ_CG_SWAP RGB_RIGHT_LED(LED_THUMB_KEY_2)
+#define ADJ_RGB_TOGGLE RGB_RIGHT_LED(19)
+#define ADJ_SAT_UP RGB_RIGHT_LED(20)
+#define ADJ_HUE_UP RGB_RIGHT_LED(21)
+#define ADJ_VAL_UP RGB_RIGHT_LED(22)
+#define ADJ_EFFECT_NEXT RGB_RIGHT_LED(23)
+#define ADJ_SAT_DOWN RGB_RIGHT_LED(14)
+#define ADJ_HUE_DOWN RGB_RIGHT_LED(15)
+#define ADJ_VAL_DOWN RGB_RIGHT_LED(16)
+#define ADJ_EFFECT_PREV RGB_RIGHT_LED(17)
+
+#define ADJ_ON 150 // active profile and normal keys
+#define ADJ_OFF 40 // inactive profiles
+
+void set_adjust_rgb(bool gaming) {
+    const hsv_t effect = rgb_matrix_get_hsv();
+
+    for (uint8_t led = 0; led < RGB_MATRIX_LED_COUNT; led++) {
+        if (!is_backplate_led(led)) {
+            set_led_hsv(led, (hsv_t){0, 0, 0});
+        }
+    }
+
+    set_led_hsv(LED_ADJUST, (hsv_t){0, 255, ADJ_ON});
+    set_led_hsv(ADJ_BOOT_LEFT, (hsv_t){0, 255, ADJ_ON});
+    set_led_hsv(ADJ_BOOT_RIGHT, (hsv_t){0, 255, ADJ_ON});
+    set_led_hsv(ADJ_POWER, (hsv_t){0, 255, 60});
+    set_led_hsv(ADJ_CG_SWAP, (hsv_t){170, 255, 100}); // blue
+
+    // Profiles: Flashy magenta, Gallium white, Gaming red; active ones bright.
+    set_led_hsv(ADJ_FLASHY, (hsv_t){213, 255, lighting_flashy ? ADJ_ON : ADJ_OFF});
+    set_led_hsv(ADJ_GALLIUM, (hsv_t){0, 0, gaming ? ADJ_OFF : ADJ_ON});
+    set_led_hsv(ADJ_GAMING, (hsv_t){0, 255, gaming ? ADJ_ON : ADJ_OFF});
+
+    // Backplate: mode teal, hue and brightness show the current setting.
+    set_led_hsv(ADJ_BP_MODE, (hsv_t){106, 255, 100});
+    set_led_hsv(ADJ_BP_HUE, (hsv_t){backplate_hue(), 255, ADJ_ON});
+    set_led_hsv(ADJ_BP_BRI, (hsv_t){backplate_hue(), 255, backplate_levels[backplate_bri_step]});
+
+    // Key effect: hue, saturation and brightness show the current setting.
+    set_led_hsv(ADJ_RGB_TOGGLE, (hsv_t){85, 255, 100}); // green: the effect is on
+    set_led_hsv(ADJ_HUE_UP, (hsv_t){effect.h, 255, ADJ_ON});
+    set_led_hsv(ADJ_HUE_DOWN, (hsv_t){effect.h, 255, ADJ_ON});
+    set_led_hsv(ADJ_SAT_UP, (hsv_t){effect.h, effect.s, ADJ_ON});
+    set_led_hsv(ADJ_SAT_DOWN, (hsv_t){effect.h, effect.s, ADJ_ON});
+    set_led_hsv(ADJ_VAL_UP, (hsv_t){0, 0, effect.v > 20 ? effect.v : 20});
+    set_led_hsv(ADJ_VAL_DOWN, (hsv_t){0, 0, effect.v > 20 ? effect.v : 20});
+    set_led_hsv(ADJ_EFFECT_NEXT, (hsv_t){43, 255, ADJ_ON}); // yellow
+    set_led_hsv(ADJ_EFFECT_PREV, (hsv_t){43, 255, ADJ_ON});
 }
 
 // RGB utility functions
