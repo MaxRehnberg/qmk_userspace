@@ -90,7 +90,7 @@ const layer_rgb_config_t bootloader_config = {(const led_rgb_config_t[]){RGB_CON
 #define GAME_HUE 0          // red
 #define GAME_EXTRA_HUE 128  // cyan, while Extra is held
 #define GAME_BRIGHT 150     // W A S D, and Extra's keys
-#define GAME_DIM 50         // the other game keys
+#define GAME_DIM 10         // the other game keys; LED brightness looks far from linear, so keep this low
 #define GAME_FLASH_VALUE 200
 #define GAME_FLASH_MS 300
 #define GAME_BREATH_PERIOD_MS 10000
