@@ -1,5 +1,9 @@
 #include "nano_core.h"
 
+#if defined(OS_DETECTION_ENABLE)
+#    include "os_detection.h"
+#endif
+
 void toggle_drag_scroll(void);
 void cycle_dpi(void);
 
@@ -10,6 +14,39 @@ static uint32_t nano_last_event_timer  = 0;
 
 #define NANO_MOTION_IDLE_TIMEOUT_MS 400u
 #define NANO_MOVE_EVENT_PERIOD_MS 120u
+
+// macOS speeds scrolling up and Windows moves a fixed number of lines per
+// step, so the same movement scrolls less on Windows. In scroll mode on
+// Windows, trackball movement is scaled by this before the Ploopy code turns
+// it into scroll steps.
+#define NANO_WINDOWS_SCROLL_MULTIPLIER 1.30f
+
+static float nano_scroll_carry_x = 0.0f;
+static float nano_scroll_carry_y = 0.0f;
+
+static bool nano_host_is_windows(void) {
+#if defined(OS_DETECTION_ENABLE)
+    return detected_host_os() == OS_WINDOWS;
+#else
+    return false;
+#endif
+}
+
+// Scales one axis and keeps the fraction for the next report, so slow
+// movement speeds up too.
+static mouse_xy_report_t nano_scale_scroll_axis(mouse_xy_report_t value, float *carry) {
+    float scaled = (float)value * NANO_WINDOWS_SCROLL_MULTIPLIER + *carry;
+
+    if (scaled > MOUSE_REPORT_XY_MAX) {
+        scaled = MOUSE_REPORT_XY_MAX;
+    } else if (scaled < MOUSE_REPORT_XY_MIN) {
+        scaled = MOUSE_REPORT_XY_MIN;
+    }
+
+    const mouse_xy_report_t whole = (mouse_xy_report_t)scaled;
+    *carry                        = scaled - (float)whole;
+    return whole;
+}
 
 static void nano_toggle_scroll(void) {
     toggle_drag_scroll();
@@ -79,6 +116,11 @@ report_mouse_t nano_core_pointing_device_task(report_mouse_t mouse_report) {
     } else if (nano_motion_active && timer_elapsed32(nano_last_motion_timer) >= NANO_MOTION_IDLE_TIMEOUT_MS) {
         nano_motion_active = false;
         nano_emit_event(NANO_EVENT_MOVE_STOP, 0u);
+    }
+
+    if (nano_scroll_enabled && nano_host_is_windows()) {
+        mouse_report.x = nano_scale_scroll_axis(mouse_report.x, &nano_scroll_carry_x);
+        mouse_report.y = nano_scale_scroll_axis(mouse_report.y, &nano_scroll_carry_y);
     }
 
     return mouse_report;
