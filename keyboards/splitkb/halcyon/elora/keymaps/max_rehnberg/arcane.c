@@ -78,9 +78,6 @@ void process_right_arcane(keyrecord_t* record) { // RARCANE definitions
 
     switch (keycode) {
         // right side: magic
-        case SE_J: {
-            MAGIC_STRING(SS_TAP(X_QUOT), SE_ADIA);
-        } break;
         case SE_Y: {
             MAGIC_STRING("y", SE_Y);
         } break;
@@ -196,7 +193,7 @@ void process_left_arcane(keyrecord_t* record) { // LARCANE definitions
             MAGIC_STRING("c", GH_LHM4);
         } break;
         case SE_G: {
-            MAGIC_STRING("g", SE_G);
+            MAGIC_STRING("j", SE_J);
         } break;
 
         case SE_X: {
@@ -212,8 +209,8 @@ void process_left_arcane(keyrecord_t* record) { // LARCANE definitions
         case SYM_P: {
             MAGIC_STRING("d", SE_D);
         } break;
-        case SE_Z: {
-            MAGIC_STRING("z", SE_Z);
+        case SE_J: {
+            MAGIC_STRING(SS_TAP(X_QUOT), SE_ADIA);
         } break;
 
         case SE_S:

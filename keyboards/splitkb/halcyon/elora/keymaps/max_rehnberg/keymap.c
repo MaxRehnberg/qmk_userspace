@@ -122,12 +122,12 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * ,-------------------------------------------.                               ,-------------------------------------------.
  * |   F1   |  F2  |  F3  |  F4  |  F5  |  F6  |                               |  F7  |  F8  |  F9  |  F10 |  F11 |   F12  |
  * |--------+------+------+------+------+------|                               |------+------+------+------+------+--------|
- * |    \   |   B  |   L  |   D  |   W  |   V  |                               |   J  |   Y  |   O  |   U  |   !  |   /    |
+ * |    \   |   B  |   L  |   D  |   W  |   V  |                               |   Z  |   Y  |   O  |   U  |   !  |   /    |
  * |--------+------+------+------+------+------|                               |------+------+------+------+------+--------|
  * |Hypr/Esc|   N/ |   R/ |   T/ |   C/ |   G  |                               |   K  |   H/ |   A/ |   E/ |   I/ |Hypr/Esc|
  * |        | LCTL | LALT | LSHFT|  LGUI|      |                               |      | RGUI | RSFT | RALT | RCTL |        |
  * |--------+------+------+------+------+------+--------------.  ,--------------+-----+------+------+------+------+--------|
- * |CapsWord|   X  |   Q  |   M  |   P/ |   Z  | BSPC |OS(SFT)|  |OS(SFT)|Leader|  :  |   F/ |   ./ |   ,  |   -  |  DEL   |
+ * |CapsWord|   X  |   Q  |   M  |   P/ |   J  | BSPC |OS(SFT)|  |OS(SFT)|Leader|  :  |   F/ |   ./ |   ,  |   -  |  DEL   |
  * |        |      |      |      |  SYM |      |      |       |  |       |/MEH  |     |  NAV | MOUSE|      |      |        |
  * `----------------------+------+------+------+------+-------|  |------+------+------+------+------+----------------------'
  *                        |Adjust|PREFIX|Enter/|  S/  | LArc  |  | RArc  |Space/| TAB/ |PREFIX|Sentence |
@@ -140,9 +140,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  */
     [L_GALLIUM] = LAYOUT_elora_hlc(
      KC_F1   , KC_F2  , KC_F3  ,  KC_F4  , KC_F5 , KC_F6  ,                                       KC_F7  ,  KC_F8  , KC_F9  , KC_F10 , KC_F11 , KC_F12 ,
-     BKSLSH  , SE_B   ,  SE_L  ,  SE_D   , SE_W  , SE_V   ,                                       SE_J   ,  SE_Y   , SE_O   , SE_U   , SE_EXLM, SE_SLSH ,
+     BKSLSH  , SE_B   ,  SE_L  ,  SE_D   , SE_W  , SE_V   ,                                       SE_Z   ,  SE_Y   , SE_O   , SE_U   , SE_EXLM, SE_SLSH ,
      HYPR_ESC, GH_LHM1,GH_LHM2,  GH_LHM3, GH_LHM4, KC_G   ,                                       SE_K   ,  GH_RHM4, GH_RHM3, GH_RHM2, GH_RHM1, HYPR_ESC,
-     CW_TOGG , SE_X ,  SE_Q   ,  SE_M   , SYM_P  , SE_Z   , BSPC_MEH, OSFT,      OSFT   , MEH_LD,SE_COLN,  NAV_F  , MSE_DOT, KC_COMM, SE_MINS,  KC_DEL  ,
+     CW_TOGG , SE_X ,  SE_Q   ,  SE_M   , SYM_P  , SE_J   , BSPC_MEH, OSFT,      OSFT   , MEH_LD,SE_COLN,  NAV_F  , MSE_DOT, KC_COMM, SE_MINS,  KC_DEL  ,
                                  ADJUST , PREFIX , ENT_SYM, S_NUM   , LARCANE,   RARCANE, SPC_MS , TAB_NAV,  PREFIX , SCASE  ,
      APP_KNB, KC_NO,  KC_NO, KC_NO, KC_NO,                                                          KC_NO  , KC_NO, KC_NO, KC_NO, KC_NO
     ),
