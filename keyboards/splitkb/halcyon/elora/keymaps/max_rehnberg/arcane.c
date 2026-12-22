@@ -94,6 +94,9 @@ void process_right_arcane(keyrecord_t* record) { // RARCANE definitions
         case SE_K: {
             MAGIC_STRING("y", SE_Y);
         } break;
+        case SE_Z: {
+            MAGIC_STRING("y", SE_Y);
+        } break;
         case GH_RHM4: {
             MAGIC_STRING("y", SE_Y);
         } break;
