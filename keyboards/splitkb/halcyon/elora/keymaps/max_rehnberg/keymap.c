@@ -579,7 +579,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             process_right_arcane(record);
             return false;
         case MEH_LD:
-        case KC_SCROLL_LOCK:
             if (record->tap.count && record->event.pressed) {
                 leader_start();
                 return false;
@@ -674,7 +673,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         set_base_rgb();
     }
 
-    if (is_caps_word_on()) {
+    if (typing.caps_word) {
         set_layer_rgb_by_configs(&caps_word_layer_config);
     }
 

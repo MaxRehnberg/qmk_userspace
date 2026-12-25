@@ -52,6 +52,7 @@ void split_sync_task(void) {
         const uint16_t         lighting           = lighting_packed();
 
         typing_status = (typing_status_t){
+            .caps_word            = is_caps_word_on(),
             .sentence_case        = is_sentence_case_on(),
             .sentence_case_primed = is_sentence_case_primed(),
             .leader               = leader_sequence_active(),

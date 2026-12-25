@@ -7,6 +7,7 @@
 typedef union {
     uint8_t raw;
     struct {
+        bool caps_word : 1;
         bool sentence_case : 1;
         bool sentence_case_primed : 1; // The next letter will be capitalised.
         bool leader : 1;

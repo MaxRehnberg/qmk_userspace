@@ -20,9 +20,9 @@ static void send_parent_path(uint8_t levels) {
     }
 }
 
-// Same sequences as the Kyria. None is the start of another, so a sequence
-// finishes on its last key instead of waiting for the timeout. P and M start
-// the only two-key sequences.
+// Same sequences as the Kyria, which also has random case. None is the start of
+// another, so a sequence finishes on its last key instead of waiting for the
+// timeout. P and M start the only two-key sequences.
 bool leader_add_user(uint16_t keycode) {
     (void)keycode;
     return !(leader_sequence_one_key(KC_P) || leader_sequence_one_key(KC_M));

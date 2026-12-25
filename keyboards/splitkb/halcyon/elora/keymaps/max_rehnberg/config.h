@@ -18,7 +18,6 @@
 // RGB matrix sleep behavior
 #define RGB_MATRIX_TIMEOUT 300000
 #define RGB_MATRIX_SLEEP
-#define RGB_DISABLE_WHEN_USB_SUSPENDED
 
 // Home row definitions
 #define DUMMY_MOD_NEUTRALIZER_KEYCODE KC_F18
