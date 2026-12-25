@@ -1,17 +1,10 @@
 #include QMK_KEYBOARD_H
 
-#include "leader_config.h"
-
 #include "keymap_swedish.h"
 #include "leader.h"
 #include "sendstring_swedish.h"
 #include "sentence_case.h"
 #include "xcase.h"
-
-#include <string.h>
-
-static bool    is_leader_active     = false;
-static uint8_t leader_active_synced = 0;
 
 static void toggle_xcase(uint16_t keycode) {
     if (is_xcase_active()) {
@@ -25,25 +18,6 @@ static void send_parent_path(uint8_t levels) {
     for (uint8_t i = 0; i < levels; i++) {
         SEND_STRING("../");
     }
-}
-
-bool keymap_leader_is_active(void) {
-    return is_leader_active;
-}
-
-bool keymap_leader_is_active_synced(void) {
-    return leader_active_synced != 0;
-}
-
-void keymap_leader_sync_handler(uint8_t in_size, const void *in_data, uint8_t out_size, void *out_data) {
-    if (in_size == sizeof(leader_active_synced)) {
-        memcpy(&leader_active_synced, in_data, sizeof(leader_active_synced));
-    }
-}
-
-void leader_start_user(void) {
-    is_leader_active     = true;
-    leader_active_synced = 1;
 }
 
 // Same sequences as the Kyria. None is the start of another, so a sequence
@@ -83,7 +57,4 @@ void leader_end_user(void) {
         // Dot case
         toggle_xcase(SE_DOT);
     }
-
-    is_leader_active     = false;
-    leader_active_synced = 0;
 }

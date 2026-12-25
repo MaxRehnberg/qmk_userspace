@@ -18,64 +18,100 @@ static uint8_t dim(uint8_t value) {
 
 // Shared LED Groups
 
-static const uint8_t arrow_keys_left[]        = {LED_ARROW_UP, LED_ARROW_DOWN, LED_ARROW_LEFT, LED_ARROW_RIGHT};
-static const uint8_t num_pad_left[]           = {9, 14, 15, 16, 20, 21, 22, 26, 27, 28};
-static const uint8_t num_pad_right[]          = {RGB_RIGHT_LED(8), RGB_RIGHT_LED(14), RGB_RIGHT_LED(15), RGB_RIGHT_LED(16), RGB_RIGHT_LED(20), RGB_RIGHT_LED(21), RGB_RIGHT_LED(22), RGB_RIGHT_LED(26), RGB_RIGHT_LED(27), RGB_RIGHT_LED(28)};
-static const uint8_t backplate_both[]         = {0, 1, 2, 3, 4, 5, RGB_RIGHT_LED(0), RGB_RIGHT_LED(1), RGB_RIGHT_LED(2), RGB_RIGHT_LED(3), RGB_RIGHT_LED(4), RGB_RIGHT_LED(5)};
-static const uint8_t mouse_accel_keys_right[] = {RGB_RIGHT_LED(20), RGB_RIGHT_LED(21), RGB_RIGHT_LED(22)};
+// clang-format off
+static const uint8_t arrow_keys_left[] = {
+    LED_TOP_MIDDLE,                                 // up
+    LED_HOME_RING, LED_HOME_MIDDLE, LED_HOME_INDEX, // left, down, right
+};
+
+static const uint8_t num_pad_left[] = {
+    LED_TOP_RING, LED_TOP_MIDDLE, LED_TOP_INDEX,
+    LED_HOME_RING, LED_HOME_MIDDLE, LED_HOME_INDEX,
+    LED_BOTTOM_RING, LED_BOTTOM_MIDDLE, LED_BOTTOM_INDEX,
+    LED_THUMB_4, // 0
+};
+
+static const uint8_t num_pad_right[] = {
+    RIGHT_LED(LED_TOP_INDEX), RIGHT_LED(LED_TOP_MIDDLE), RIGHT_LED(LED_TOP_RING),
+    RIGHT_LED(LED_HOME_INDEX), RIGHT_LED(LED_HOME_MIDDLE), RIGHT_LED(LED_HOME_RING),
+    RIGHT_LED(LED_BOTTOM_INDEX), RIGHT_LED(LED_BOTTOM_MIDDLE), RIGHT_LED(LED_BOTTOM_RING),
+    RIGHT_LED(LED_THUMB_3), // 0
+};
+
+static const uint8_t mouse_accel_keys_right[] = {
+    RIGHT_LED(LED_HOME_INDEX), RIGHT_LED(LED_HOME_MIDDLE), RIGHT_LED(LED_HOME_RING),
+};
 
 static const uint8_t alpha_keys_both[] = {
-    13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 25, 26, 27, 28, 29, RGB_RIGHT_LED(13), RGB_RIGHT_LED(14), RGB_RIGHT_LED(15), RGB_RIGHT_LED(16), RGB_RIGHT_LED(17), RGB_RIGHT_LED(19), RGB_RIGHT_LED(20), RGB_RIGHT_LED(21), RGB_RIGHT_LED(22), RGB_RIGHT_LED(23), RGB_RIGHT_LED(25), RGB_RIGHT_LED(26), RGB_RIGHT_LED(27), RGB_RIGHT_LED(28), RGB_RIGHT_LED(29),
+    BOTH_LEDS(LED_TOP_INNER), BOTH_LEDS(LED_TOP_INDEX), BOTH_LEDS(LED_TOP_MIDDLE), BOTH_LEDS(LED_TOP_RING), BOTH_LEDS(LED_TOP_PINKY),
+    BOTH_LEDS(LED_HOME_INNER), BOTH_LEDS(LED_HOME_INDEX), BOTH_LEDS(LED_HOME_MIDDLE), BOTH_LEDS(LED_HOME_RING), BOTH_LEDS(LED_HOME_PINKY),
+    BOTH_LEDS(LED_BOTTOM_INNER), BOTH_LEDS(LED_BOTTOM_INDEX), BOTH_LEDS(LED_BOTTOM_MIDDLE), BOTH_LEDS(LED_BOTTOM_RING), BOTH_LEDS(LED_BOTTOM_PINKY),
 };
 
-static const uint8_t oneshot_shift_underglow_both[] = {LED_ONESHOT_SHIFT_UNDERGLOW, RGB_RIGHT_LED(LED_ONESHOT_SHIFT_UNDERGLOW)};
-static const uint8_t oneshot_shift_thumb_both[]     = {11, RGB_RIGHT_LED(11)};
+static const uint8_t backplate_both[] = {
+    BOTH_LEDS(LED_BACKPLATE_1), BOTH_LEDS(LED_BACKPLATE_2), BOTH_LEDS(LED_BACKPLATE_3), BOTH_LEDS(LED_BACKPLATE_4), BOTH_LEDS(LED_BACKPLATE_5), BOTH_LEDS(LED_BACKPLATE_6),
+};
 
-// Layer Configurations
-const layer_rgb_config_t num_layer_config   = {(const led_rgb_config_t[]){RGB_CONFIG_ARRAY(85, 255, 100, num_pad_left, ARRAY_SIZE(num_pad_left)),   // Green numpad keys
-                                                                          RGB_CONFIG_ARRAY(85, 255, 100, num_pad_right, ARRAY_SIZE(num_pad_right)), // Green numpad keys
-                                                                          RGB_CONFIG_SINGLE(85, 255, 100, LED_THUMB_KEY_1)},                        // S/Num key
-                                               3};
-const layer_rgb_config_t mouse_layer_config = {(const led_rgb_config_t[]){
-                                                   RGB_CONFIG_ARRAY(43, 255, 175, arrow_keys_left, ARRAY_SIZE(arrow_keys_left)),               // Yellow arrow keys
-                                                   RGB_CONFIG_ARRAY(85, 255, 175, mouse_accel_keys_right, ARRAY_SIZE(mouse_accel_keys_right)), // Green acceleration keys
-                                                   RGB_CONFIG_SINGLE(43, 255, 175, RGB_RIGHT_LED(LED_THUMB_KEY_1)),                            // Yellow Space/Mouse key
-                                                   RGB_CONFIG_ARRAY(43, 255, 100, backplate_both, ARRAY_SIZE(backplate_both)),                 // Yellow backplate
-                                               },
-                                               4};
+static const uint8_t oneshot_shift_backplate_both[] = {BOTH_LEDS(LED_BACKPLATE_6)};
+static const uint8_t oneshot_shift_keys_both[]      = {BOTH_LEDS(LED_BETWEEN_INNER)};
 
-const layer_rgb_config_t nav_layer_config = {(const led_rgb_config_t[]){
-                                                 RGB_CONFIG_ARRAY(15, 255, 150, arrow_keys_left, ARRAY_SIZE(arrow_keys_left)), // Orange arrow keys
-                                                 RGB_CONFIG_SINGLE(15, 255, 150, RGB_RIGHT_LED(LED_LAYER_NAV)),                // Orange layer key (single LED)
-                                                 RGB_CONFIG_ARRAY(15, 255, 100, backplate_both, ARRAY_SIZE(backplate_both)),   // Orange backplate
-                                             },
-                                             3};
+// Layer lighting: hue, saturation and brightness for a group of LEDs or for one
+#define LAYER_RGB(name, ...)                                       \
+    static const led_rgb_config_t name##_leds[] = {__VA_ARGS__};   \
+    const layer_rgb_config_t name = {name##_leds, ARRAY_SIZE(name##_leds)}
 
-static const uint8_t sym_key = LED_THUMB_KEY_2; // Enter/Sym on the left thumb
+LAYER_RGB(num_layer_config,
+    RGB_CONFIG_ARRAY(85, 255, 100, num_pad_left, ARRAY_SIZE(num_pad_left)), // Green number keys
+    RGB_CONFIG_ARRAY(85, 255, 100, num_pad_right, ARRAY_SIZE(num_pad_right)),
+    RGB_CONFIG_SINGLE(85, 255, 100, LED_THUMB_2)                            // Green S/Num key
+);
 
-static const led_rgb_config_t symbol_layer_configs[] = {
+LAYER_RGB(mouse_layer_config,
+    RGB_CONFIG_ARRAY(43, 255, 175, arrow_keys_left, ARRAY_SIZE(arrow_keys_left)),               // Yellow arrow keys
+    RGB_CONFIG_ARRAY(85, 255, 175, mouse_accel_keys_right, ARRAY_SIZE(mouse_accel_keys_right)), // Green acceleration keys
+    RGB_CONFIG_SINGLE(43, 255, 175, RIGHT_LED(LED_THUMB_2)),                                    // Yellow Space/Mouse key
+    RGB_CONFIG_ARRAY(43, 255, 100, backplate_both, ARRAY_SIZE(backplate_both))                  // Yellow backplate
+);
+
+LAYER_RGB(nav_layer_config,
+    RGB_CONFIG_ARRAY(15, 255, 150, arrow_keys_left, ARRAY_SIZE(arrow_keys_left)), // Orange arrow keys
+    RGB_CONFIG_SINGLE(15, 255, 150, RIGHT_LED(LED_THUMB_3)),                      // Orange Tab/Nav key
+    RGB_CONFIG_ARRAY(15, 255, 100, backplate_both, ARRAY_SIZE(backplate_both))    // Orange backplate
+);
+
+LAYER_RGB(symbol_layer_config,
     RGB_CONFIG_ARRAY(200, 255, 150, alpha_keys_both, ARRAY_SIZE(alpha_keys_both)), // Purple symbol keys
-    RGB_CONFIG_SINGLE(200, 255, 150, sym_key),                                     // Purple symbol key
+    RGB_CONFIG_SINGLE(200, 255, 150, LED_THUMB_3),                                // Purple Enter/Sym key
     RGB_CONFIG_ARRAY(200, 255, 100, backplate_both, ARRAY_SIZE(backplate_both))    // Purple backplate
-};
+);
 
-const layer_rgb_config_t symbol_layer_config = {symbol_layer_configs, 3};
+// Typing helpers light their own key and the backplate next to it, in orange.
+LAYER_RGB(caps_word_layer_config,
+    RGB_CONFIG_SINGLE(20, 255, 100, LED_BOTTOM_OUTER),
+    RGB_CONFIG_SINGLE(20, 255, 100, LED_BACKPLATE_4)
+);
 
-const layer_rgb_config_t caps_word_layer_config = {(const led_rgb_config_t[]){
-                                                       RGB_CONFIG_SINGLE(20, 255, 100, LED_CAPS_WORD),   // Red caps word key
-                                                       RGB_CONFIG_SINGLE(20, 255, 100, LED_CW_UNDERGLOW) // Red underglow LED
-                                                   },
-                                                   2};
+LAYER_RGB(oneshot_shift_layer_config,
+    RGB_CONFIG_ARRAY(20, 255, 100, oneshot_shift_backplate_both, ARRAY_SIZE(oneshot_shift_backplate_both)),
+    RGB_CONFIG_ARRAY(20, 255, 50, oneshot_shift_keys_both, ARRAY_SIZE(oneshot_shift_keys_both))
+);
 
-const layer_rgb_config_t oneshot_shift_layer_config = {(const led_rgb_config_t[]){RGB_CONFIG_ARRAY(20, 255, 100, oneshot_shift_underglow_both, ARRAY_SIZE(oneshot_shift_underglow_both)), // Red underglow for oneshot shift
-                                                                                  RGB_CONFIG_ARRAY(20, 255, 50, oneshot_shift_thumb_both, ARRAY_SIZE(oneshot_shift_thumb_both))},
-                                                       2};
+LAYER_RGB(leader_layer_config,
+    RGB_CONFIG_SINGLE(20, 255, 100, RIGHT_LED(LED_BETWEEN_OUTER)),
+    RGB_CONFIG_SINGLE(20, 255, 50, RIGHT_LED(LED_BACKPLATE_6))
+);
 
-const layer_rgb_config_t leader_layer_config = {(const led_rgb_config_t[]){RGB_CONFIG_SINGLE(20, 255, 100, RGB_RIGHT_LED(LED_LEADER)), RGB_CONFIG_SINGLE(20, 255, 50, RGB_RIGHT_LED(LED_LEADER_UNDERGLOW))}, 2};
+LAYER_RGB(sentence_case_layer_config,
+    RGB_CONFIG_SINGLE(20, 255, 100, RIGHT_LED(LED_THUMB_5)),
+    RGB_CONFIG_SINGLE(20, 255, 50, RIGHT_LED(LED_BACKPLATE_4))
+);
 
-const layer_rgb_config_t sentence_case_layer_config = {(const led_rgb_config_t[]){RGB_CONFIG_SINGLE(20, 255, 100, RGB_RIGHT_LED(LED_ADJUST)), RGB_CONFIG_SINGLE(20, 255, 50, RGB_RIGHT_LED(LED_CW_UNDERGLOW))}, 2};
-
-const layer_rgb_config_t sentence_case_primed_layer_config = {(const led_rgb_config_t[]){RGB_CONFIG_SINGLE(20, 255, 150, RGB_RIGHT_LED(LED_ADJUST)), RGB_CONFIG_SINGLE(20, 255, 100, RGB_RIGHT_LED(LED_CW_UNDERGLOW))}, 2};
+// Brighter while the next letter will be capitalised.
+LAYER_RGB(sentence_case_primed_layer_config,
+    RGB_CONFIG_SINGLE(20, 255, 150, RIGHT_LED(LED_THUMB_5)),
+    RGB_CONFIG_SINGLE(20, 255, 100, RIGHT_LED(LED_BACKPLATE_4))
+);
+// clang-format on
 
 // Regular Gallium: every LED in the RGB colour setting (Adjust: A/. hue,
 // H/F saturation). Low saturation gives white.
@@ -92,11 +128,9 @@ void set_bootloader_rgb(void) {
     rgb_matrix_set_color_all(100, 0, 0);
 }
 
+#define ADJ_KEY LED_THUMB_5 // The Adjust key itself
+
 // Gaming mode lighting
-//
-// Left-half LED indices: 0-5 backplate, 6-10 thumbs from the inside out
-// (Extra, Space, Enter, Alt, Adjust), 11-12 the two inner keys, then rows from
-// the inner column outward: 13-18 bottom, 19-24 home, 25-30 top, 31-36 numbers.
 #define GAME_HUE 0          // red
 #define GAME_EXTRA_HUE 128  // cyan, while Extra is held
 #define GAME_BRIGHT 150     // W A S D, and Extra's keys
@@ -107,9 +141,23 @@ void set_bootloader_rgb(void) {
 #define GAME_BREATH_MIN 50  // low values step visibly, so the dimmest point stays at 50
 #define GAME_BREATH_MAX 140
 
-static const uint8_t game_wasd_keys[]    = {27, 22, 21, 20};
-static const uint8_t game_extra_keys[]   = {6, 31, 32, 33, 34, 35, 25, 26, 27, 28, 30, 19, 20, 21, 22, 13, 14, 15, 16}; // 6-0, mirrored letters, P
-static const uint8_t game_extra_unused[] = {24, 18}; // G and B do nothing while Extra is held
+// clang-format off
+static const uint8_t game_wasd_keys[] = {
+    LED_TOP_MIDDLE,                                 // W
+    LED_HOME_RING, LED_HOME_MIDDLE, LED_HOME_INDEX, // A S D
+};
+
+// 6-0, the mirrored letters, P, and Extra itself
+static const uint8_t game_extra_keys[] = {
+    LED_NUMBER_PINKY, LED_NUMBER_RING, LED_NUMBER_MIDDLE, LED_NUMBER_INDEX, LED_NUMBER_INNER,
+    LED_TOP_OUTER, LED_TOP_RING, LED_TOP_MIDDLE, LED_TOP_INDEX, LED_TOP_INNER,
+    LED_HOME_RING, LED_HOME_MIDDLE, LED_HOME_INDEX, LED_HOME_INNER,
+    LED_BOTTOM_RING, LED_BOTTOM_MIDDLE, LED_BOTTOM_INDEX, LED_BOTTOM_INNER,
+    LED_THUMB_1,
+};
+
+static const uint8_t game_extra_unused[] = {LED_HOME_OUTER, LED_BOTTOM_OUTER}; // G and B do nothing while Extra is held
+// clang-format on
 
 static bool led_in(const uint8_t *leds, uint8_t count, uint8_t led) {
     for (uint8_t i = 0; i < count; i++) {
@@ -121,7 +169,7 @@ static bool led_in(const uint8_t *leds, uint8_t count, uint8_t led) {
 }
 
 static bool is_backplate_led(uint8_t led) {
-    return led < LED_THUMB_KEY_0 || (led >= RGB_RIGHT_LED(0) && led < RGB_RIGHT_LED(LED_THUMB_KEY_0));
+    return led < LED_THUMB_1 || (led >= RIGHT_LED(LED_BACKPLATE_1) && led < RIGHT_LED(LED_THUMB_1));
 }
 
 // Resting colour of a key LED in gaming mode.
@@ -129,7 +177,7 @@ static hsv_t game_key_hsv(uint8_t led, bool extra) {
     const hsv_t off = {0, 0, 0};
 
     // The right half is only for chat, and Adjust is a way out, not a game key.
-    if (led >= ELORA_RIGHT_LED_OFFSET || led == LED_ADJUST) {
+    if (led >= LEDS_PER_HALF || led == ADJ_KEY) {
         return off;
     }
     if (extra) {
@@ -284,26 +332,26 @@ void set_flashy_backplate(void) {
 
 // Adjust layer: every key lights by what it does, and the colour keys show
 // their current setting. Everything else on the keys goes dark.
-#define ADJ_FLASHY 27
-#define ADJ_GALLIUM 21
-#define ADJ_GAMING 15
-#define ADJ_BP_MODE 26
-#define ADJ_BP_HUE 20
-#define ADJ_BP_BRI 14
-#define ADJ_BOOT_LEFT 30
-#define ADJ_BOOT_RIGHT RGB_RIGHT_LED(30)
-#define ADJ_POWER RGB_RIGHT_LED(36)
-#define ADJ_HOME_ROW_MODS RGB_RIGHT_LED(LED_THUMB_KEY_1) // Space
-#define ADJ_CG_SWAP RGB_RIGHT_LED(LED_THUMB_KEY_2)
-#define ADJ_RGB_TOGGLE RGB_RIGHT_LED(19)
-#define ADJ_SAT_UP RGB_RIGHT_LED(20)
-#define ADJ_HUE_UP RGB_RIGHT_LED(21)
-#define ADJ_VAL_UP RGB_RIGHT_LED(22)
-#define ADJ_EFFECT_NEXT RGB_RIGHT_LED(23)
-#define ADJ_SAT_DOWN RGB_RIGHT_LED(14)
-#define ADJ_HUE_DOWN RGB_RIGHT_LED(15)
-#define ADJ_VAL_DOWN RGB_RIGHT_LED(16)
-#define ADJ_EFFECT_PREV RGB_RIGHT_LED(17)
+#define ADJ_FLASHY LED_TOP_MIDDLE
+#define ADJ_GALLIUM LED_HOME_MIDDLE
+#define ADJ_GAMING LED_BOTTOM_MIDDLE
+#define ADJ_BP_MODE LED_TOP_INDEX
+#define ADJ_BP_HUE LED_HOME_INDEX
+#define ADJ_BP_BRI LED_BOTTOM_INDEX
+#define ADJ_BOOT_LEFT LED_TOP_OUTER
+#define ADJ_BOOT_RIGHT RIGHT_LED(LED_TOP_OUTER)
+#define ADJ_POWER RIGHT_LED(LED_NUMBER_OUTER)
+#define ADJ_HOME_ROW_MODS RIGHT_LED(LED_THUMB_2) // Space
+#define ADJ_CG_SWAP RIGHT_LED(LED_THUMB_3)
+#define ADJ_RGB_TOGGLE RIGHT_LED(LED_HOME_INNER)
+#define ADJ_SAT_UP RIGHT_LED(LED_HOME_INDEX)
+#define ADJ_HUE_UP RIGHT_LED(LED_HOME_MIDDLE)
+#define ADJ_VAL_UP RIGHT_LED(LED_HOME_RING)
+#define ADJ_EFFECT_NEXT RIGHT_LED(LED_HOME_PINKY)
+#define ADJ_SAT_DOWN RIGHT_LED(LED_BOTTOM_INDEX)
+#define ADJ_HUE_DOWN RIGHT_LED(LED_BOTTOM_MIDDLE)
+#define ADJ_VAL_DOWN RIGHT_LED(LED_BOTTOM_RING)
+#define ADJ_EFFECT_PREV RIGHT_LED(LED_BOTTOM_PINKY)
 
 #define ADJ_ON 150 // active profile and normal keys
 #define ADJ_OFF 40 // inactive profiles
@@ -317,7 +365,7 @@ void set_adjust_rgb(bool gaming, bool home_row_mods) {
         }
     }
 
-    set_led_hsv(LED_ADJUST, (hsv_t){0, 255, ADJ_ON});
+    set_led_hsv(ADJ_KEY, (hsv_t){0, 255, ADJ_ON});
     set_led_hsv(ADJ_BOOT_LEFT, (hsv_t){0, 255, ADJ_ON});
     set_led_hsv(ADJ_BOOT_RIGHT, (hsv_t){0, 255, ADJ_ON});
     set_led_hsv(ADJ_POWER, (hsv_t){0, 255, 60});
@@ -375,10 +423,6 @@ void set_layer_rgb_by_configs(const layer_rgb_config_t *config) {
             case RGB_TYPE_ARRAY:
                 // Handle array of LEDs
                 set_rgb_by_key_indices(current_config->data.array.led_indices, current_config->data.array.led_count, color);
-                break;
-            case RGB_TYPE_ALL:
-                // Handle all LEDs
-                rgb_matrix_set_color_all(color.r, color.g, color.b);
                 break;
         }
     }

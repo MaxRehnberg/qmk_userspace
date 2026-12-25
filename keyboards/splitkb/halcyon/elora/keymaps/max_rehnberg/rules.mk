@@ -18,6 +18,9 @@ SRC += app_switcher.c
 SRC += arcane.c
 SRC += leader_config.c
 SRC += ploopy.c
+SRC += split_sync.c
+SRC += swedish_typing.c
+SRC += tap_hold.c
 
 # This adds module functionality to your keyboard (files found in users/halcyon_modules)
 USER_NAME := halcyon_modules

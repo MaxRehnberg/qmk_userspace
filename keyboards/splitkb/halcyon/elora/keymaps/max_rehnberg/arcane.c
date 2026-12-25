@@ -177,7 +177,7 @@ void process_left_arcane(keyrecord_t* record) { // LARCANE definitions
             MAGIC_STRING("r", SE_R);
         } break;
         case SE_D: {
-            MAGIC_STRING("m", SE_B);
+            MAGIC_STRING("m", SE_M);
         } break;
         case SE_W: {
             MAGIC_STRING("q", SE_Q);
