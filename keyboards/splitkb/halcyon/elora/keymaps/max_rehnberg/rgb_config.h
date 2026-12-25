@@ -97,7 +97,7 @@ extern const layer_rgb_config_t num_layer_config;
 void set_base_rgb(void);
 void set_bootloader_rgb(void);
 void set_game_rgb(bool extra);
-void set_adjust_rgb(bool gaming);
+void set_adjust_rgb(bool gaming, bool home_row_mods);
 void set_flashy_backplate(void);
 
 // Flashy profile and backplate settings

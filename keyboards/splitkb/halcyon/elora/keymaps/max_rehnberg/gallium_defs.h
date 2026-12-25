@@ -1,10 +1,12 @@
 #ifndef GALLIUM_DEFS_H
 #define GALLIUM_DEFS_H
 
-// The gaming layers come right after Gallium: QMK uses the highest active
-// layer, so Adjust and the other momentary layers must stay above them.
+// L_GALLIUM, L_PLAIN and L_GAME are the base layers, and they come first: QMK
+// uses the highest active layer, so Adjust and the other momentary layers must
+// stay above them. L_PLAIN is on while the home row mods are off.
 enum layers {
     L_GALLIUM = 0,
+    L_PLAIN,
     L_GAME,
     L_GAME_EXTRA,
     L_SYM,
@@ -38,8 +40,7 @@ enum layers {
 #define GH_RHM2 MT(HM2, SE_E)
 #define GH_RHM1 MT(HM1, SE_I)
 
-// Layer-tap keys. Repeat and the Arcane keys see these keycodes, not the
-// plain letters, so arcane.c matches on them too.
+// Layer-tap keys
 #define ENT_SYM LT(L_SYM, KC_ENT)
 #define S_NUM LT(L_NUM, SE_S)
 #define SPC_MS LT(L_MS, KC_SPC)

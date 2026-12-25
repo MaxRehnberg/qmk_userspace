@@ -293,6 +293,7 @@ void set_flashy_backplate(void) {
 #define ADJ_BOOT_LEFT 30
 #define ADJ_BOOT_RIGHT RGB_RIGHT_LED(30)
 #define ADJ_POWER RGB_RIGHT_LED(36)
+#define ADJ_HOME_ROW_MODS RGB_RIGHT_LED(LED_THUMB_KEY_1) // Space
 #define ADJ_CG_SWAP RGB_RIGHT_LED(LED_THUMB_KEY_2)
 #define ADJ_RGB_TOGGLE RGB_RIGHT_LED(19)
 #define ADJ_SAT_UP RGB_RIGHT_LED(20)
@@ -307,7 +308,7 @@ void set_flashy_backplate(void) {
 #define ADJ_ON 150 // active profile and normal keys
 #define ADJ_OFF 40 // inactive profiles
 
-void set_adjust_rgb(bool gaming) {
+void set_adjust_rgb(bool gaming, bool home_row_mods) {
     const hsv_t effect = rgb_matrix_get_hsv();
 
     for (uint8_t led = 0; led < RGB_MATRIX_LED_COUNT; led++) {
@@ -326,6 +327,9 @@ void set_adjust_rgb(bool gaming) {
     set_led_hsv(ADJ_FLASHY, (hsv_t){213, 255, lighting_flashy ? ADJ_ON : ADJ_OFF});
     set_led_hsv(ADJ_GALLIUM, (hsv_t){0, 0, gaming ? ADJ_OFF : ADJ_ON});
     set_led_hsv(ADJ_GAMING, (hsv_t){0, 255, gaming ? ADJ_ON : ADJ_OFF});
+
+    // Home row mods: green while on, red while off.
+    set_led_hsv(ADJ_HOME_ROW_MODS, (hsv_t){home_row_mods ? 85 : 0, 255, ADJ_ON});
 
     // Backplate: mode teal, hue and brightness show the current setting.
     set_led_hsv(ADJ_BP_MODE, (hsv_t){106, 255, 100});

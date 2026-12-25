@@ -23,8 +23,6 @@ static uint8_t sentence_case_primed_synced = 0;
 #define BKSLSH LSA(KC_7)
 #define PERC LSFT(KC_5)
 // Aliases for readability
-#define GALLIUM DF(L_GALLIUM)
-#define GAMING DF(L_GAME)
 #define G_EXTRA MO(L_GAME_EXTRA)
 
 #define ADJUST MO(L_ADJUST)
@@ -44,10 +42,23 @@ static uint8_t sentence_case_primed_synced = 0;
 #define PASTE LCMD(KC_V)
 
 // Macros
-enum custom_keycodes { MS_DBL = SAFE_RANGE, APP_KNB, APP_CW, APP_CCW, LEAD, LARCANE, RARCANE, POSS, FLASHY, BP_MODE, BP_HUE, BP_BRI };
+enum custom_keycodes { MS_DBL = SAFE_RANGE, APP_KNB, APP_CW, APP_CCW, LEAD, LARCANE, RARCANE, POSS, GALLIUM, GAMING, HM_TOGG, FLASHY, BP_MODE, BP_HUE, BP_BRI };
 #define SCASE SENTENCE_CASE_TOGGLE                      // Alias for built-in Sentence Case toggle
 #define SFTLLCK LSFT_T(KC_0)                            // Locks layer on tap, shift on hold. KC_0 is arbitrary placeholder
 #define MEH_LD MT(MOD_LCTL | MOD_LALT | MOD_LSFT, LEAD) // Meh or Leader
+
+// The base layers are kept in QMK's default layer state, which it also sends to
+// the other half. Gallium is always there; these two go on top of it.
+#define PLAIN_BIT ((layer_state_t)1 << L_PLAIN)
+#define GAME_BIT ((layer_state_t)1 << L_GAME)
+
+static bool is_gaming(void) {
+    return default_layer_state & GAME_BIT;
+}
+
+static bool home_row_mods_on(void) {
+    return !(default_layer_state & PLAIN_BIT);
+}
 
 enum combo_events {
     ARNG_COMBO,
@@ -72,6 +83,18 @@ uint16_t get_combo_term(uint16_t combo_index, combo_t* combo) {
     (void)combo;
     // Cover E's full tap-hold window; after it expires E naturally becomes Alt.
     return combo_index == ALT_BSPC_COMBO ? TAPPING_TERM : COMBO_TERM;
+}
+
+// The Plain layer uses Gallium's combos.
+uint8_t combo_ref_from_layer(uint8_t layer) {
+    return layer == L_PLAIN ? L_GALLIUM : layer;
+}
+
+// E and Backspace is Alt+Backspace only while E doubles as Alt. Without home
+// row mods it would hold back every E until the combo's time runs out.
+bool combo_should_trigger(uint16_t combo_index, combo_t* combo,
+                          uint16_t keycode, keyrecord_t* record) {
+    return combo_index != ALT_BSPC_COMBO || home_row_mods_on();
 }
 
 bool get_combo_must_press_in_order(uint16_t combo_index, combo_t* combo) {
@@ -145,6 +168,36 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      CW_TOGG , SE_X ,  SE_Q   ,  SE_M   , SYM_P  , SE_J   , BSPC_MEH, OSFT,      OSFT   , MEH_LD,SE_COLN,  NAV_F  , MSE_DOT, KC_COMM, SE_MINS,  KC_DEL  ,
                                  ADJUST , PREFIX , ENT_SYM, S_NUM   , LARCANE,   RARCANE, SPC_MS , TAB_NAV,  PREFIX , SCASE  ,
      APP_KNB, KC_NO,  KC_NO, KC_NO, KC_NO,                                                          KC_NO  , KC_NO, KC_NO, KC_NO, KC_NO
+    ),
+
+/*
+ * Plain Layer: Gallium's home row letters without mods
+ *
+ * On top of Gallium while the home row mods are off (Adjust + right Space).
+ * Every other key is Gallium's.
+ *
+ * ,-------------------------------------------.                              ,-------------------------------------------.
+ * |        |      |      |      |      |      |                              |      |      |      |      |      |        |
+ * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
+ * |        |      |      |      |      |      |                              |      |      |      |      |      |        |
+ * |--------+------+------+------+------+------|                              |------+------+------+------+------+--------|
+ * |        |   N  |   R  |   T  |   C  |      |                              |      |   H  |   A  |   E  |   I  |        |
+ * |--------+------+------+------+------+------+-------------.  ,-------------+------+------+------+------+------+--------|
+ * |        |      |      |      |      |      |      |      |  |      |      |      |      |      |      |      |        |
+ * `----------------------+------+------+------+------+------|  |------+------+------+------+------+----------------------'
+ *                        |      |      |      |      |      |  |      |      |      |      |      |
+ *                        `----------------------------------'  `----------------------------------'
+ * ,-----------------------------------.                                              ,-----------------------------------.
+ * |      |      |       |      |      |                                              |      |      |       |      |      |
+ * `-----------------------------------'                                              `-----------------------------------'
+ */
+    [L_PLAIN] = LAYOUT_elora_hlc(
+     _______, _______, _______, _______, _______, _______,                                       _______, _______, _______, _______, _______, _______,
+     _______, _______, _______, _______, _______, _______,                                       _______, _______, _______, _______, _______, _______,
+     _______, SE_N   , SE_R   , SE_T   , SE_C   , _______,                                       _______, SE_H   , SE_A   , SE_E   , SE_I   , _______,
+     _______, _______, _______, _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______, _______, _______, _______,
+                                _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______,
+     _______, _______, _______, _______, _______,                                                    _______, _______, _______, _______, _______
     ),
 
 /*
@@ -327,12 +380,14 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      _______, _______,  _______, _______, _______,                                                            _______, _______, _______, _______, _______
     ),
 /*
- * Adjust Layer: Base layout, lighting profile, backplate and RGB effect
+ * Adjust Layer: Base layout, home row mods, lighting profile, backplate and RGB effect
  *
  * Left: the middle-finger column picks the profile (Flashy on/off, Gallium,
  * Gaming); the index-finger column steps the flashy backplate's mode, hue and
  * brightness. Right: lighting colour (hue, saturation) and brightness for
- * everything; next/previous effect only matters in the flashy profile.
+ * everything; next/previous effect only matters in the flashy profile. Space
+ * turns the home row mods on and off, and glows green while they are on and red
+ * while they are off.
  *
  * ,-------------------------------------------.                              ,-------------------------------------------.
  * |        |      |      |      |      |      |                              |      |      |      |      |      | PWR    |
@@ -343,8 +398,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |--------+------+------+------+------+------+-------------.  ,-------------+------+------+------+------+------+--------|
  * |        |      |      |Gaming|BPBri |      |      |      |  |      |      |      | SAD  | HUD  | VAD  | RMOD |        |
  * `----------------------+------+------+------+------+------|  |------+------+------+------+------+----------------------'
- *                        |      |      |      |      |      |  |      |      |CG_   |      |      |
- *                        |      |      |      |      |      |  |      |      |TOGG  |      |      |
+ *                        |      |      |      |      |      |  |      | Home |CG_   |      |      |
+ *                        |      |      |      |      |      |  |      | mods |TOGG  |      |      |
  *                        `----------------------------------'  `----------------------------------'
  * ,-----------------------------------.                                              ,-----------------------------------.
  * |      |      |       |      |      |                                              |      |      |       |      |      |
@@ -355,7 +410,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
       QK_BOOT, _______, _______, FLASHY , BP_MODE, _______,                                       _______, _______, _______, _______, _______, QK_BOOT,
       _______, _______, _______, GALLIUM, BP_HUE , _______,                                       RM_TOGG, RM_SATU, RM_HUEU, RM_VALU, RM_NEXT, _______,
       _______, _______, _______, GAMING , BP_BRI , _______,_______, _______, _______, _______, _______, RM_SATD, RM_HUED, RM_VALD, RM_PREV, _______,
-                                _______, _______, _______, _______,_______, _______, _______, CG_TOGG, _______, _______,
+                                _______, _______, _______, _______,_______, _______, HM_TOGG, CG_TOGG, _______, _______,
      _______, _______,  _______, _______, _______,                                                      _______, _______, _______, _______, _______
     ),
 
@@ -392,6 +447,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 #if defined(ENCODER_MAP_ENABLE)
 const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
     [L_GALLIUM] =  {     ENCODER_CCW_CW(_______, _______),  ENCODER_CCW_CW(APP_CW , APP_CCW), ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______)  },
+    [L_PLAIN]   =  {     ENCODER_CCW_CW(_______, _______),  ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______)  },
     [L_GAME]    =  {     ENCODER_CCW_CW(_______, _______),  ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______)  },
     [L_GAME_EXTRA] = {   ENCODER_CCW_CW(_______, _______),  ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______)  },
     [L_SYM]     =  {     ENCODER_CCW_CW(_______, _______),  ENCODER_CCW_CW(CW_WIN , CCW_WIN), ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______)  },
@@ -414,6 +470,9 @@ bool remember_last_key_user(uint16_t keycode, keyrecord_t* record,
         case APP_CW:
         case APP_CCW:
         case APP_KNB:
+        case GALLIUM:
+        case GAMING:
+        case HM_TOGG:
         case FLASHY:
         case BP_MODE:
         case BP_HUE:
@@ -465,6 +524,36 @@ static bool process_leader_layer_passthrough(uint16_t keycode, keyrecord_t *reco
     return true;
 }
 
+// While the app switcher is active, tapping H, A or E controls it instead of
+// typing. Returns true if it used the key.
+static bool process_app_switcher_letter(uint16_t keycode, keyrecord_t *record) {
+    const bool held_mod = IS_QK_MOD_TAP(keycode) && record->tap.count == 0;
+
+    if (!app_switcher_active || held_mod) {
+        return false;
+    }
+
+    switch (get_tap_keycode(keycode)) {
+        // Selects the current app.
+        case SE_H:
+            end_app_switcher_with_selection();
+            return true;
+
+        // Quits the highlighted app (Cmd+Q on macOS) or closes the highlighted
+        // window (Delete on Windows). Q shares the encoder hand and is awkward
+        // to reach.
+        case SE_A:
+            app_switcher_quit_selected();
+            return true;
+
+        // Stops or restarts the timeout.
+        case SE_E:
+            toggle_app_switcher_pause();
+            return true;
+    }
+    return false;
+}
+
 // Combo key handling
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (keycode != LARCANE && keycode != RARCANE) {
@@ -491,34 +580,11 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     // Handle key press events
     if (record->event.pressed) {
+        if (process_app_switcher_letter(keycode, record)) {
+            return false;
+        }
+
         switch (keycode) {
-            // While the app switcher is active, tapping H selects the current app.
-            case GH_RHM4:
-                if (app_switcher_active && record->tap.count) {
-                    end_app_switcher_with_selection();
-                    return false;
-                }
-                break;
-
-            // While the app switcher is active, tapping A quits the highlighted
-            // app (Cmd+Q on macOS) or closes the highlighted window (Delete on
-            // Windows). Q shares the encoder hand and is awkward to reach.
-            case GH_RHM3:
-                if (app_switcher_active && record->tap.count) {
-                    app_switcher_quit_selected();
-                    return false;
-                }
-                break;
-
-            // While the app switcher is active, tapping E stops or restarts
-            // its timeout.
-            case GH_RHM2:
-                if (app_switcher_active && record->tap.count) {
-                    toggle_app_switcher_pause();
-                    return false;
-                }
-                break;
-
             // App switcher controls
             case APP_CW:
                 app_switch(KC_LEFT);
@@ -538,6 +604,18 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             // Mouse double click
             case MS_DBL:
                 double_tap(MS_BTN1);
+                return false;
+
+            // Base layer keys on Adjust. Gaming leaves the home row mods
+            // setting alone, so it is unchanged on the way back to Gallium.
+            case GALLIUM:
+                default_layer_and(~GAME_BIT);
+                return false;
+            case GAMING:
+                default_layer_or(GAME_BIT);
+                return false;
+            case HM_TOGG:
+                default_layer_xor(PLAIN_BIT);
                 return false;
 
             // Lighting profile and backplate keys on Adjust.
@@ -619,15 +697,11 @@ void lighting_sync_handler(uint8_t in_size, const void* in_data,
     }
 }
 
-static bool is_gaming(void) {
-    return get_highest_layer(default_layer_state) == L_GAME;
-}
-
-// Called when Adjust switches between Gallium and Gaming. Typing helpers that
+// Called when Adjust changes the base layers. Typing helpers that
 // would change game keys are turned off while gaming, and the automatic mouse
 // layer is too, since it would turn the WASD keys into mouse keys.
 layer_state_t default_layer_state_set_user(layer_state_t state) {
-    const bool gaming = get_highest_layer(state) == L_GAME;
+    const bool gaming = state & GAME_BIT;
 
     ploopy_set_auto_layer(!gaming);
     if (gaming) {
@@ -644,6 +718,9 @@ void keyboard_post_init_user(void) {
     transaction_register_rpc(LIGHTING_SYNC, lighting_sync_handler);
     lighting_init();
     ploopy_init(L_MS);
+
+    // Always start in Gallium with home row mods on, whatever was saved before.
+    default_layer_set((layer_state_t)1 << L_GALLIUM);
 }
 
 void housekeeping_task_user(void) {
@@ -724,7 +801,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     if (is_gaming()) {
         set_game_rgb(layer == L_GAME_EXTRA);
         if (layer == L_ADJUST) {
-            set_adjust_rgb(true);
+            set_adjust_rgb(true, home_row_mods_on());
         }
         return false;
     }
@@ -762,7 +839,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 
     // Adjust last, so its key colours are never covered.
     if (layer == L_ADJUST) {
-        set_adjust_rgb(false);
+        set_adjust_rgb(false, home_row_mods_on());
     }
 
     return false;

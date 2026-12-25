@@ -1,7 +1,6 @@
 // Arcane key functionality
 #include QMK_KEYBOARD_H
 #include "arcane.h"
-#include "gallium_defs.h"
 #include "keymap_swedish.h"
 #include "send_string_keycodes.h"
 
@@ -53,6 +52,12 @@ void arcane_other_key(keyrecord_t* record) {
     }
 }
 
+// The letter or symbol the last key typed. Tap-hold keys count as their tap
+// key, so Arcane works the same with and without home row mods.
+static uint16_t last_typed_keycode(void) {
+    return get_tap_keycode(get_last_keycode());
+}
+
 static bool handle_arcane_release(keyrecord_t* record) {
     if (record->event.pressed) {
         return false;
@@ -74,7 +79,7 @@ void process_right_arcane(keyrecord_t* record) { // RARCANE definitions
     arcane_repeating   = false;
     after_right_arcane = true;
 
-    const uint16_t keycode = get_last_keycode();
+    const uint16_t keycode = last_typed_keycode();
 
     switch (keycode) {
         // right side: magic
@@ -82,10 +87,10 @@ void process_right_arcane(keyrecord_t* record) { // RARCANE definitions
             MAGIC_STRING("y", SE_Y);
         } break;
         case SE_O: {
-            MAGIC_STRING("a", GH_RHM3);
+            MAGIC_STRING("a", SE_A);
         } break;
         case SE_U: {
-            MAGIC_STRING("e", GH_RHM2);
+            MAGIC_STRING("e", SE_E);
         } break;
         case SE_EXLM: {
             MAGIC_STRING("!", SE_EXLM);
@@ -97,26 +102,24 @@ void process_right_arcane(keyrecord_t* record) { // RARCANE definitions
         case SE_Z: {
             MAGIC_STRING("y", SE_Y);
         } break;
-        case GH_RHM4: {
+        case SE_H: {
             MAGIC_STRING("y", SE_Y);
         } break;
-        case GH_RHM3: {
+        case SE_A: {
             MAGIC_STRING("o", SE_O);
         } break;
-        case GH_RHM2: {
+        case SE_E: {
             MAGIC_STRING("u", SE_U);
         } break;
-        case GH_RHM1: {
+        case SE_I: {
             MAGIC_STRING("o", SE_O);
         } break;
 
-        case SE_F:
-        case NAV_F: {
+        case SE_F: {
             MAGIC_STRING("y", SE_Y);
         } break;
 
-        case KC_DOT:
-        case MSE_DOT: {
+        case KC_DOT: {
             magic_tap_code16(SE_SLSH, SE_SLSH);
         } break;
         case SE_SLSH: {
@@ -163,7 +166,7 @@ void process_left_arcane(keyrecord_t* record) { // LARCANE definitions
         return;
     }
 
-    const uint16_t keycode = get_last_keycode();
+    const uint16_t keycode = last_typed_keycode();
 
     switch (keycode) {
         // left side: magic
@@ -171,7 +174,7 @@ void process_left_arcane(keyrecord_t* record) { // LARCANE definitions
             MAGIC_STRING("m", SE_M);
         } break;
         case SE_L: {
-            MAGIC_STRING("r", GH_LHM2);
+            MAGIC_STRING("r", SE_R);
         } break;
         case SE_D: {
             MAGIC_STRING("m", SE_B);
@@ -183,17 +186,17 @@ void process_left_arcane(keyrecord_t* record) { // LARCANE definitions
             MAGIC_STRING("v", SE_V);
         } break;
 
-        case GH_LHM1: {
+        case SE_N: {
             MAGIC_STRING("b", SE_B);
         } break;
-        case GH_LHM2: {
+        case SE_R: {
             MAGIC_STRING("l", SE_L);
         } break;
-        case GH_LHM3: {
+        case SE_T: {
             MAGIC_STRING("m", SE_M);
         } break;
-        case GH_LHM4: {
-            MAGIC_STRING("c", GH_LHM4);
+        case SE_C: {
+            MAGIC_STRING("c", SE_C);
         } break;
         case SE_G: {
             MAGIC_STRING("j", SE_J);
@@ -208,13 +211,11 @@ void process_left_arcane(keyrecord_t* record) { // LARCANE definitions
         case SE_M: {
             MAGIC_STRING("b", SE_B);
         } break;
-        case SE_P:
-        case SYM_P: {
+        case SE_P: {
             MAGIC_STRING("d", SE_D);
         } break;
 
-        case SE_S:
-        case S_NUM: {
+        case SE_S: {
             MAGIC_STRING("s", SE_S);
         } break;
 
